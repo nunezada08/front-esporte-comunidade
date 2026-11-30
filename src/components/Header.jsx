@@ -1,7 +1,7 @@
 import { FaTableTennisPaddleBall } from 'react-icons/fa6';
-import { FiSearch, FiUser } from 'react-icons/fi';
+import { FiUser } from 'react-icons/fi';
 
-export function Header() {
+export default function Header() {
     return (
         <header className="w-full h-20 bg-white border-b border-slate-100 px-6 flex items-center justify-between">
             {/* Esquerda: Logo e Título */}
@@ -18,16 +18,7 @@ export function Header() {
                     </span>
                 </div>
             </div>
-            <div className="flex-1 max-w-2xl mx-8">
-                <div className="relative flex items-center w-full h-11 rounded-xl bg-slate-100 px-4 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all">
-                    <FiSearch className="w-4 h-4 text-slate-400 mr-3 shrink-0" />
-                    <input
-                        type="text"
-                        placeholder="Buscar partidas, quadras ou amigos..."
-                        className="w-full bg-transparent text-sm text-slate-700 placeholder-slate-400 focus:outline-none"
-                    />
-                </div>
-            </div>
+
 
             {/* Direita: Perfil do Usuário(trocar após back finalizado) */}
             <div className="flex items-center gap-3">

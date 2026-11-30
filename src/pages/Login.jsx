@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AtSign, Lock, Eye, EyeOff, ArrowRight, MapPin, Activity } from 'lucide-react';
 
 // Quando criar os componentes, você vai importar aqui:
-// import Header from '../components/Header';
+import Header from '../components/Header';
 // import Footer from '../components/Footer';
 
 export default function Login() {
@@ -29,7 +29,7 @@ export default function Login() {
 
     return (
         <div className="min-h-screen flex flex-col justify-between bg-[#F6F9F8] text-slate-800 font-sans">
-            {/* <Header /> -> Descomente quando criar o componente */}
+            <Header />
 
             {/* CONTEÚDO PRINCIPAL */}
             <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
