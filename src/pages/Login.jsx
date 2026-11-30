@@ -4,7 +4,7 @@ import { AtSign, Lock, Eye, EyeOff, ArrowRight, MapPin, Activity } from 'lucide-
 
 // Quando criar os componentes, você vai importar aqui:
 import Header from '../components/Header';
-// import Footer from '../components/Footer';
+import Footer from '../components/Footer';
 
 export default function Login() {
     const navigate = useNavigate();
@@ -153,7 +153,7 @@ export default function Login() {
                 </div>
             </main>
 
-            {/* <Footer /> -> Descomente quando criar o componente */}
+            <Footer />
         </div>
     );
 }

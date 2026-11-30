@@ -1,7 +1,7 @@
 import { FaVolleyball, FaInstagram} from 'react-icons/fa6';
 import { FiMail, FiMapPin } from 'react-icons/fi';
 
-export function Footer() {
+export default function Footer() {
     return (
         <footer className="w-full bg-white border-t border-slate-100 px-6 py-8 mt-auto">
             <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
@@ -48,7 +48,6 @@ export function Footer() {
                         href="#"
                         aria-label="WhatsApp"
                         className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-emerald-500/15 text-slate-600 hover:text-emerald-600 flex items-center justify-center transition-colors">
-                        <FaWhatsapp className="w-4 h-4" />
                     </a>
                     <a
                         href="#"
@@ -79,5 +78,3 @@ export function Footer() {
         </footer>
     );
 }
-
-export default Footer;
