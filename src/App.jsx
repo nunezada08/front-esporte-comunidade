@@ -1,7 +1,5 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
-import '../src/pages/Organizador/EsportesOrganizador.jsx'
-
 // Página inicial / Login
 import Login from './pages/Login';
 
