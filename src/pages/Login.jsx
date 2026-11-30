@@ -1,17 +1,14 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AtSign, Lock, Eye, EyeOff, ArrowRight, MapPin, Activity } from 'lucide-react';
+import { AtSign, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 
-// Quando criar os componentes, você vai importar aqui:
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 
 export default function Login() {
     const navigate = useNavigate();
 
-    // Estados para controlar os campos e interações da tela
-    const [perfil, setPerfil] = useState('organizador'); // 'organizador' ou 'atleta'
-    const [abaAtiva, setAbaAtiva] = useState('entrar'); // 'entrar' ou 'criar'
+    const [abaAtiva, setAbaAtiva] = useState('entrar');
     const [mostrarSenha, setMostrarSenha] = useState(false);
     const [email, setEmail] = useState('marcos.organizador@arenapulse.com.br');
     const [senha, setSenha] = useState('Arena@2025Secret');
@@ -19,12 +16,9 @@ export default function Login() {
     const handleLogin = (e) => {
         e.preventDefault();
 
-        // Redireciona conforme o perfil selecionado
-        if (perfil === 'organizador') {
-            navigate('/organizador/espacos');
-        } else {
-            navigate('/atleta/espacos');
-        }
+        // Aqui entrará a chamada para o back-end para validar o login
+        // e redirecionar de acordo com o tipo de usuário retornado
+        navigate('/organizador/espacos');
     };
 
     return (
@@ -42,33 +36,6 @@ export default function Login() {
                         Acesse sua conta para gerenciar quadras, organizar partidas e liderar seus
                         atletas com máxima precisão.
                     </p>
-
-                    {/* Seletor de Perfil (Organizador / Atleta) */}
-                    <div className="mt-6 bg-[#F1F5F9] p-1.5 rounded-2xl grid grid-cols-2 gap-1">
-                        <button
-                            type="button"
-                            onClick={() => setPerfil('organizador')}
-                            className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                                perfil === 'organizador'
-                                    ? 'bg-[#10B981] text-white shadow-sm'
-                                    : 'text-slate-600 hover:text-slate-900'
-                            }`}>
-                            <MapPin size={15} />
-                            Organizador
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() => setPerfil('atleta')}
-                            className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                                perfil === 'atleta'
-                                    ? 'bg-[#10B981] text-white shadow-sm'
-                                    : 'text-slate-600 hover:text-slate-900'
-                            }`}>
-                            <Activity size={15} />
-                            Atleta / Jogador
-                        </button>
-                    </div>
 
                     {/* Formulário */}
                     <form onSubmit={handleLogin} className="mt-6 space-y-5">
