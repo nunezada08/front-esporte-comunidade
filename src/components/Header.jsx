@@ -19,7 +19,6 @@ export default function Header() {
                 </div>
             </div>
 
-
             {/* Direita: Perfil do Usuário(trocar após back finalizado) */}
             <div className="flex items-center gap-3">
                 {/* Avatar */}
