@@ -1,9 +1,6 @@
 //resenha
 import React, { useState } from 'react';
 import { Search, UserPlus, MapPin, CheckCircle2, Shield, Star, Users, Calendar, ArrowRight, Settings2 } from 'lucide-react';
-
-import React, { useState } from 'react';
-import { Search, UserPlus, MapPin, CheckCircle2, Shield, Star, Users, Calendar, ArrowRight, Settings2 } from 'lucide-react';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 
