@@ -1,5 +1,4 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import './App.css';
 
 // Página inicial / Login
 import Login from './pages/Login';

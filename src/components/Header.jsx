@@ -1,7 +1,7 @@
 import { FaTableTennisPaddleBall } from 'react-icons/fa6';
 import { FiUser } from 'react-icons/fi';
 
-export function Header() {
+export default function Header() {
     return (
         <header className="w-full h-20 bg-white border-b border-slate-100 px-6 flex items-center justify-between">
             {/* Esquerda: Logo e Título */}
