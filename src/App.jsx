@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Login from './pages/Login';
 
 // Páginas do Atleta
+
 import ComunidadesAmigosAtleta from './pages/Atleta/ComunidadesAmigosAtleta';
 import EspacosQuadrasAtleta from './pages/Atleta/EspacosQuadrasAtleta';
 import InformacoesQuadraAtleta from './pages/Atleta/InformacoesQuadraAtleta';
