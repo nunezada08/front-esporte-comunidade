@@ -47,7 +47,7 @@ export default function ParticipantesOrganizador() {
               <div className="space-y-4 flex-1">
                 <div className="flex gap-2">
                   <span className="inline-flex items-center gap-1 bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-xs font-semibold">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500"></span> CONFIRMADO
+                    <div className="w-2 h-2 rounded-full bg-emerald-500"></div> CONFIRMADO
                   </span>
                   <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-700 px-3 py-1 rounded-full text-xs font-semibold">
                     <UserPlus size={12} /> 16/16 Vagas
@@ -185,7 +185,7 @@ export default function ParticipantesOrganizador() {
                     {listaEspera.map((item) => (
                       <div key={item.id} className="flex items-center justify-between p-3 bg-slate-50/80 rounded-xl border border-slate-100">
                         <div className="flex items-center gap-3">
-                          <span className="text-xs font-bold text-slate-400 bg-white w-6 h-6 flex items-center justify-center rounded-full shadow-sm">{item.position}</span>
+                          <div className="text-xs font-bold text-slate-400 bg-white w-6 h-6 flex items-center justify-center rounded-full shadow-sm">{item.position}</div>
                           <div>
                             <p className="font-semibold text-sm text-slate-800">{item.name}</p>
                             <p className="text-xs text-slate-500">Entrou às {item.time}</p>
@@ -200,7 +200,7 @@ export default function ParticipantesOrganizador() {
                 <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-hidden">
                   <div className="flex justify-between items-center mb-4">
                     <h3 className="font-bold text-slate-800">Local da Partida</h3>
-                    <span className="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-1 rounded">Quadra Society 1</span>
+                    <div className="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-1 rounded">Quadra Society 1</div>
                   </div>
                   <div className="w-full h-40 bg-slate-200 rounded-xl mb-3 flex items-center justify-center overflow-hidden relative">
                     {/* Placeholder de Mapa */}
