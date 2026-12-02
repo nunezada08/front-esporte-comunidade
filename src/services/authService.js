@@ -9,9 +9,11 @@ function salvarUsuario(usuario) {
     localStorage.setItem('usuario', JSON.stringify(usuario));
 }
 
-// Login: guarda o token JWT e os dados completos do usuário
-export async function login(email, senha) {
-    const resposta = await request('/auth/login', { method: 'POST', body: { email, senha } });
+// Login com e-mail ou telefone: guarda o token JWT e os dados completos do usuário
+export async function login(emailOuTelefone, senha) {
+    const valor = emailOuTelefone.trim();
+    const credencial = valor.includes('@') ? { email: valor } : { telefone: valor };
+    const resposta = await request('/auth/login', { method: 'POST', body: { ...credencial, senha } });
     localStorage.setItem('token', resposta.token);
     const completo = await request(`/usuarios/${resposta.usuario.id}`);
     salvarUsuario(completo.data);

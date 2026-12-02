@@ -73,16 +73,16 @@ export default function Login() {
                         {/* Campo E-mail */}
                         <div>
                             <label className="block text-[11px] font-bold tracking-wider text-slate-600 uppercase mb-2">
-                                E-mail corporativo ou pessoal
+                                {abaAtiva === 'entrar' ? 'E-mail ou telefone' : 'E-mail corporativo ou pessoal'}
                             </label>
                             <div className="relative flex items-center">
                                 <AtSign size={17} className="absolute left-3.5 text-slate-500" />
                                 <input
-                                    type="email"
+                                    type={abaAtiva === 'entrar' ? 'text' : 'email'}
                                     required
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
-                                    placeholder="seuemail@arenapulse.com.br"
+                                    placeholder={abaAtiva === 'entrar' ? 'seuemail@arenapulse.com.br ou 11999990001' : 'seuemail@arenapulse.com.br'}
                                     className="w-full bg-[#EEF2F6] text-slate-800 text-sm rounded-xl pl-10 pr-4 py-3 outline-none focus:ring-2 focus:ring-[#10B981] transition-all"
                                 />
                             </div>
