@@ -4,21 +4,34 @@ import { AtSign, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import { login, cadastrar, rotaInicial } from '../services/authService';
 
 export default function Login() {
     const navigate = useNavigate();
 
     const [abaAtiva, setAbaAtiva] = useState('entrar');
     const [mostrarSenha, setMostrarSenha] = useState(false);
-    const [email, setEmail] = useState('marcos.organizador@arenapulse.com.br');
-    const [senha, setSenha] = useState('Arena@2025Secret');
+    const [nome, setNome] = useState('');
+    const [email, setEmail] = useState('');
+    const [senha, setSenha] = useState('');
+    const [erro, setErro] = useState('');
+    const [carregando, setCarregando] = useState(false);
 
-    const handleLogin = (e) => {
+    const handleLogin = async (e) => {
         e.preventDefault();
-
-        // Aqui entrará a chamada para o back-end para validar o login
-        // e redirecionar de acordo com o tipo de usuário retornado
-        navigate('/organizador/espacos');
+        setErro('');
+        setCarregando(true);
+        try {
+            // Valida no back-end (JWT) e redireciona de acordo com o tipo de usuário
+            const usuario = abaAtiva === 'entrar'
+                ? await login(email, senha)
+                : await cadastrar({ nome, email, senha });
+            navigate(rotaInicial(usuario));
+        } catch (err) {
+            setErro(err.message);
+        } finally {
+            setCarregando(false);
+        }
     };
 
     return (
@@ -39,6 +52,24 @@ export default function Login() {
 
                     {/* Formulário */}
                     <form onSubmit={handleLogin} className="mt-6 space-y-5">
+                        {/* Campo Nome (só no cadastro) */}
+                        {abaAtiva === 'criar' && (
+                            <div>
+                                <label className="block text-[11px] font-bold tracking-wider text-slate-600 uppercase mb-2">
+                                    Nome completo
+                                </label>
+                                <input
+                                    type="text"
+                                    required
+                                    minLength={3}
+                                    value={nome}
+                                    onChange={(e) => setNome(e.target.value)}
+                                    placeholder="Seu nome"
+                                    className="w-full bg-[#EEF2F6] text-slate-800 text-sm rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-[#10B981] transition-all"
+                                />
+                            </div>
+                        )}
+
                         {/* Campo E-mail */}
                         <div>
                             <label className="block text-[11px] font-bold tracking-wider text-slate-600 uppercase mb-2">
@@ -88,11 +119,14 @@ export default function Login() {
                             </div>
                         </div>
 
+                        {erro && <p className="text-sm text-red-600 bg-red-50 rounded-xl px-3 py-2">{erro}</p>}
+
                         {/* Botão Submit */}
                         <button
                             type="submit"
+                            disabled={carregando}
                             className="w-full bg-[#056839] hover:bg-[#04522d] text-white font-semibold text-sm py-3.5 rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm cursor-pointer mt-2">
-                            <span>Entrar na plataforma</span>
+                            <span>{carregando ? 'Aguarde...' : abaAtiva === 'entrar' ? 'Entrar na plataforma' : 'Criar conta'}</span>
                             <ArrowRight size={17} />
                         </button>
                     </form>
