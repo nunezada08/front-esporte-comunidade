@@ -1,5 +1,11 @@
+import { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
+import { Carregando, MensagemErro, Vazio } from '../../components/ui/Estados';
+import { getUsuarioLogado } from '../../services/authService';
+import { buscarEvento, cancelarInscricao, inscrever, minhasFilas, minhasInscricoes, perfilPublico } from '../../services/esporteService';
+import { formatarData, formatarDinheiro, formatarHora, GENEROS, iniciais, NIVEIS } from '../../utils/formatar';
 import {
     FiCheckCircle,
     FiCalendar,
@@ -20,80 +26,114 @@ import {
 } from 'react-icons/fa6';
 
 export function InformacoesQuadraAtleta() {
+    const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const usuario = getUsuarioLogado();
+    const [evento, setEvento] = useState(null);
+    const [inscricao, setInscricao] = useState(null);
+    const [posicaoFila, setPosicaoFila] = useState(null);
+    const [organizador, setOrganizador] = useState(null);
+    const [carregando, setCarregando] = useState(true);
+    const [erro, setErro] = useState('');
+    const [mensagem, setMensagem] = useState('');
+
+    const [versao, setVersao] = useState(0); // muda para recarregar os dados
+
+    // Carrega a partida do endereço (?evento=ID) ou a próxima partida do atleta
+    useEffect(() => {
+      async function carregar() {
+          try {
+              const todas = await minhasInscricoes();
+              let id = searchParams.get('evento');
+              if (!id) {
+                  const proximas = await minhasInscricoes({ periodo: 'proximas' });
+                  id = proximas.data.find((i) => i.status !== 'CANCELADO')?.eventoId;
+              }
+              if (!id) return;
+
+              const [resposta, filas] = await Promise.all([buscarEvento(id), minhasFilas()]);
+              setEvento(resposta.data);
+              setInscricao(todas.data.find((i) => i.eventoId === Number(id) && i.status !== 'CANCELADO') || null);
+              setPosicaoFila(filas.data.find((f) => f.eventoId === Number(id))?.posicao || null);
+              const perfil = await perfilPublico(resposta.data.organizadorId);
+              setOrganizador(perfil.data);
+          } catch (err) {
+              setErro(err.message);
+          } finally {
+              setCarregando(false);
+          }
+      }
+
+      carregar();
+    }, [searchParams, versao]);
+
+    async function participar() {
+        try {
+            const resposta = await inscrever(evento.id);
+            setMensagem(resposta.posicao ? `Partida lotada: você entrou na lista de espera (${resposta.posicao}º).` : 'Inscrição confirmada!');
+            setVersao(versao + 1);
+        } catch (err) {
+            setMensagem(err.message);
+        }
+    }
+
+    async function desistir() {
+        if (!window.confirm('Deseja cancelar sua inscrição nesta partida?')) return;
+        try {
+            await cancelarInscricao(inscricao.id);
+            setMensagem('Inscrição cancelada.');
+            setVersao(versao + 1);
+        } catch (err) {
+            setMensagem(err.message);
+        }
+    }
+
+    if (carregando || erro || !evento) {
+        return (
+            <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800">
+                <Header />
+                <main className="flex-1 p-6 lg:p-8 max-w-7xl mx-auto w-full">
+                    {carregando && <Carregando />}
+                    {erro && <MensagemErro mensagem={erro} />}
+                    {!carregando && !erro && <Vazio texto="Você ainda não tem partidas. Veja as vagas abertas em Minhas Atividades." />}
+                </main>
+                <Footer />
+            </div>
+        );
+    }
+
+    const local = evento.local || {};
+    const enderecoCompleto = `${local.endereco}${local.bairro ? ` - ${local.bairro}` : ''}, ${local.cidade}`;
+    const mapa = encodeURIComponent(`${local.nome}, ${enderecoCompleto}`);
+    const confirmado = inscricao && ['CONFIRMADO', 'PRESENTE'].includes(inscricao.status);
+
+    // Na visão do atleta a API mostra só ele mesmo e o organizador (a lista completa é do organizador)
     const atletasConfirmados = [
-        {
-            id: '01',
-            initials: 'RS',
-            name: 'Rodrigo Silva',
-            role: 'Atleta Mensalista',
+        confirmado && {
+            id: String(inscricao.id).padStart(2, '0'),
+            initials: iniciais(usuario.nome),
+            name: usuario.nome,
+            role: usuario.vinculo === 'MENSALISTA' ? 'Atleta Mensalista' : 'Atleta Avulso',
             badge: 'VOCÊ',
             badgeColor: 'bg-emerald-700 text-white',
-            position: 'Ponta / Lado Esquerdo',
-            status: 'Vaga Confirmada',
-            payment: 'Pago',
+            position: usuario.posicao || '—',
+            status: inscricao.status === 'PRESENTE' ? 'Check-in feito' : 'Vaga Confirmada',
+            payment: formatarDinheiro(evento.preco),
             isUser: true,
         },
         {
-            id: '02',
-            initials: 'LM',
-            name: 'Lucas Mendes',
+            id: 'ORG',
+            initials: iniciais(evento.organizador?.nome),
+            name: evento.organizador?.nome,
             role: 'Coordenador da Partida',
             badge: 'ORG',
             badgeColor: 'bg-blue-100 text-blue-700',
-            position: 'Oposto / Capitão',
+            position: 'Organizador',
             status: 'Confirmado',
             payment: 'Isento',
             isUser: false,
         },
-        {
-            id: '03',
-            initials: 'MC',
-            name: 'Mariana Costa',
-            position: 'Levantadora',
-            status: 'Confirmado',
-            payment: 'Pago',
-        },
-        {
-            id: '04',
-            initials: 'TF',
-            name: 'Thiago Faria',
-            position: 'Central / Meio de Rede',
-            status: 'Confirmado',
-            payment: 'Pago',
-        },
-        {
-            id: '05',
-            initials: 'CA',
-            name: 'Camila Alencar',
-            position: 'Líbero / Defesa',
-            status: 'Confirmado',
-            payment: 'Pago',
-        },
-        {
-            id: '06',
-            initials: 'GS',
-            name: 'Gabriel Silveira',
-            position: 'Ponta / Passador',
-            status: 'Confirmado',
-            payment: 'Pago',
-        },
-        {
-            id: '07',
-            initials: 'RM',
-            name: 'Rafael Monteiro',
-            position: 'Central',
-            status: 'Confirmado',
-            payment: 'Pago',
-        },
-        {
-            id: '08',
-            initials: 'BR',
-            name: 'Bruno Rezende Jr.',
-            position: 'Levantador',
-            status: 'Confirmado',
-            payment: 'Pago',
-        },
-    ];
+    ].filter(Boolean);
 
     return (
         <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800">
@@ -104,9 +144,9 @@ export function InformacoesQuadraAtleta() {
             <main className="flex-1 p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
                 {/* Breadcrumb */}
                 <nav className="text-xs text-slate-400 flex items-center gap-2">
-                    <span className="hover:text-slate-600 cursor-pointer">Minhas Atividades</span>
+                    <span onClick={() => navigate('/atleta/atividades')} className="hover:text-slate-600 cursor-pointer">Minhas Atividades</span>
                     <span>›</span>
-                    <span className="hover:text-slate-600 cursor-pointer">Vôlei de Quadra 6×6</span>
+                    <span className="hover:text-slate-600 cursor-pointer">{evento.titulo}</span>
                     <span>›</span>
                     <span className="font-semibold text-slate-700">
                         Comprovante & Detalhes da Partida
@@ -121,28 +161,42 @@ export function InformacoesQuadraAtleta() {
 
                     <div className="space-y-2.5">
                         <h2 className="text-xl font-bold leading-tight">
-                            Inscrição Confirmada & Garantida!
+                            {confirmado ? 'Inscrição Confirmada & Garantida!' : posicaoFila ? 'Você está na lista de espera' : 'Inscrições abertas para esta partida'}
                         </h2>
 
                         <div>
                             <span className="inline-block bg-white text-emerald-900 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
-                                VAGA ASSEGURADA #07
+                                {confirmado ? `VAGA ASSEGURADA #${String(inscricao.id).padStart(2, '0')}` : evento.lotado ? 'PARTIDA LOTADA' : `${evento.vagasDisponiveis} VAGAS ABERTAS`}
                             </span>
                         </div>
 
                         <p className="text-sm text-emerald-50 max-w-2xl leading-relaxed">
-                            Olá, Rodrigo! Sua vaga para a partida de vôlei misto está validada e com
-                            taxa quitada via Pix.
+                            Olá, {usuario.nome.split(' ')[0]}!{' '}
+                            {confirmado
+                                ? `Sua vaga para ${evento.titulo} está confirmada.`
+                                : posicaoFila
+                                    ? `Você é o ${posicaoFila}º da fila. Se alguém desistir, sua vaga é confirmada automaticamente.`
+                                    : 'Garanta sua vaga nesta partida.'}
                         </p>
+
+                        {mensagem && <p className="text-sm font-semibold text-white">{mensagem}</p>}
+                        {evento.status === 'ATIVO' && !posicaoFila && (
+                            <button
+                                type="button"
+                                onClick={confirmado ? desistir : participar}
+                                className="bg-white text-emerald-900 text-xs font-bold px-4 py-2 rounded-lg hover:bg-emerald-50 cursor-pointer">
+                                {confirmado ? 'Cancelar minha inscrição' : evento.lotado ? 'Entrar na lista de espera' : 'Garantir minha vaga'}
+                            </button>
+                        )}
 
                         <div className="pt-1 space-y-1 text-xs text-emerald-100/90">
                             <div className="flex items-center gap-2">
                                 <FaQrcode className="w-3.5 h-3.5" />
-                                <span>Código: AP-VOL-8821-OK</span>
+                                <span>Código: AP-{evento.id}-{inscricao?.id || '—'}</span>
                             </div>
                             <div className="flex items-center gap-2">
                                 <FiMapPin className="w-3.5 h-3.5" />
-                                <span>Check-in Digital Liberado</span>
+                                <span>{inscricao?.status === 'PRESENTE' ? 'Check-in feito' : 'Check-in feito pelo organizador no local'}</span>
                             </div>
                         </div>
                     </div>
@@ -155,24 +209,24 @@ export function InformacoesQuadraAtleta() {
                         <div className="space-y-2">
                             <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
                                 <span className="px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-600">
-                                    Vôlei Indoor
+                                    {evento.categoria?.nome}
                                 </span>
                                 <span className="px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-600">
-                                    Nível Intermediário
+                                    Nível {NIVEIS[evento.nivel]}
                                 </span>
                                 <span className="text-slate-400">
-                                    Partida Esportiva Oficial • Piso Flutuante Amortecido
+                                    {GENEROS[evento.genero]} • {local.tipo}
                                 </span>
                             </div>
 
                             <h1 className="text-2xl font-bold text-slate-900">
-                                Vôlei de Quadra 6×6 – Misto Intermediário
+                                {evento.titulo}
                             </h1>
                         </div>
 
                         <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-600 self-start">
                             <FiLock className="w-3.5 h-3.5 text-slate-400" />
-                            <span>Inscrição Privativa & Confirmada</span>
+                            <span>{confirmado ? 'Inscrição Confirmada' : posicaoFila ? 'Na lista de espera' : 'Você não está inscrito'}</span>
                         </div>
                     </div>
 
@@ -184,8 +238,8 @@ export function InformacoesQuadraAtleta() {
                                 <FiCalendar className="w-3.5 h-3.5" />
                                 <span>DATA & HORÁRIO</span>
                             </div>
-                            <p className="text-sm font-bold text-slate-900">Terça, 22 de Outubro</p>
-                            <p className="text-xs text-slate-500">19:00 às 21:00 • 2h min</p>
+                            <p className="text-sm font-bold text-slate-900">{formatarData(evento.dataHora)}</p>
+                            <p className="text-xs text-slate-500">{formatarHora(evento.dataHora)} às {formatarHora(evento.fimEm)} • {evento.duracaoMin} min</p>
                         </div>
 
                         {/* Local & Quadra */}
@@ -195,13 +249,13 @@ export function InformacoesQuadraAtleta() {
                                 <span>LOCAL & QUADRA</span>
                             </div>
                             <p className="text-sm font-bold text-slate-900">
-                                Ginásio Clube Pinheiros
+                                {local.nome}
                             </p>
                             <p className="text-xs font-medium text-emerald-600">
-                                Quadra Poliesportiva Coberta 2
+                                {local.tipo} • {local.cidade}
                             </p>
                             <p className="text-[11px] text-slate-400 leading-snug">
-                                Rua Tucumã, 142 - Jardim Europa
+                                {local.endereco}{local.bairro ? ` - ${local.bairro}` : ''}
                             </p>
                         </div>
 
@@ -212,13 +266,13 @@ export function InformacoesQuadraAtleta() {
                                 <span>TAXA DE RATEIO</span>
                             </div>
                             <div className="flex items-baseline gap-1.5">
-                                <p className="text-sm font-bold text-slate-900">R$ 28,00</p>
+                                <p className="text-sm font-bold text-slate-900">{formatarDinheiro(evento.preco)}</p>
                                 <span className="text-[11px] text-slate-400">/ atleta</span>
                             </div>
                             <p className="text-xs font-medium text-emerald-600 flex items-center gap-1">
-                                <FiCheckCircle className="w-3 h-3" /> Pago via Pix
+                                <FiCheckCircle className="w-3 h-3" /> {confirmado ? 'Vaga confirmada' : 'Pague no local'}
                             </p>
-                            <p className="text-[11px] text-slate-400">Comprovante verificado</p>
+                            <p className="text-[11px] text-slate-400">Valor combinado com o organizador</p>
                         </div>
 
                         {/* Quadro de Vagas */}
@@ -228,9 +282,9 @@ export function InformacoesQuadraAtleta() {
                                 <span>QUADRO DE VAGAS</span>
                             </div>
                             <div className="flex items-center justify-between gap-2">
-                                <p className="text-sm font-bold text-slate-900">12 / 12 Vagas</p>
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase bg-rose-100 text-rose-700">
-                                    Lotada
+                                <p className="text-sm font-bold text-slate-900">{evento.vagasOcupadas} / {evento.vagasTotal} Vagas</p>
+                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${evento.lotado ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}`}>
+                                    {evento.lotado ? 'Lotada' : 'Abertas'}
                                 </span>
                             </div>
                         </div>
@@ -249,8 +303,8 @@ export function InformacoesQuadraAtleta() {
                         {/* Foto do Local com Overlay */}
                         <div className="relative h-56 w-full rounded-xl overflow-hidden bg-slate-800">
                             <img
-                                src="https://images.unsplash.com/photo-1612872087720-bb876e2e67d1?auto=format&fit=crop&w=1200&q=80"
-                                alt="Quadra 2 - Piso Flutuante Amortecido"
+                                src={local.fotoUrl || evento.imagemUrl}
+                                alt={local.nome}
                                 className="w-full h-full object-cover opacity-85"
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent" />
@@ -258,15 +312,15 @@ export function InformacoesQuadraAtleta() {
                             <div className="absolute bottom-4 left-4 right-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                                 <div>
                                     <h3 className="text-white font-bold text-sm">
-                                        Quadra 2 – Piso Flutuante Amortecido
+                                        {local.nome}
                                     </h3>
                                     <p className="text-slate-200 text-xs">
-                                        Rede com altura oficial (2,43m mista) e antenas padrão
+                                        Capacidade para {local.capacidade} pessoas • {formatarDinheiro(local.precoHora)}/hora
                                     </p>
                                 </div>
 
                                 <span className="inline-block bg-emerald-600/90 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md self-start sm:self-auto">
-                                    AMBIENTE COBERTO CLIMATIZADO
+                                    {local.tipo?.toUpperCase()}
                                 </span>
                             </div>
                         </div>
@@ -278,53 +332,20 @@ export function InformacoesQuadraAtleta() {
                             </h3>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-                                    <FaSquareParking className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-                                    <div>
-                                        <p className="text-xs font-bold text-slate-800">
-                                            Estacionamento Gratuito
-                                        </p>
-                                        <p className="text-[11px] text-slate-500">
-                                            Acesso pelo Portão 3 com validação digital
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-                                    <FaShower className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-                                    <div>
-                                        <p className="text-xs font-bold text-slate-800">
-                                            Vestiário Completo
-                                        </p>
-                                        <p className="text-[11px] text-slate-500">
-                                            Duchas aquecidas, armários e tomadas
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-                                    <FaVolleyball className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-                                    <div>
-                                        <p className="text-xs font-bold text-slate-800">
-                                            Material Oficial Penalty 8.0
-                                        </p>
-                                        <p className="text-[11px] text-slate-500">
-                                            3 bolas calibradas e manômetro disponível
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-                                    <FaDroplet className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-                                    <div>
-                                        <p className="text-xs font-bold text-slate-800">
-                                            Cooler com Água Filtrada
-                                        </p>
-                                        <p className="text-[11px] text-slate-500">
-                                            Bebedouro gelado ao lado do banco de reservas
-                                        </p>
-                                    </div>
-                                </div>
+                                {(local.comodidades || []).map((item) => {
+                                    const Icone = /estacion/i.test(item) ? FaSquareParking : /vesti|chuveiro/i.test(item) ? FaShower : /bebedouro|água/i.test(item) ? FaDroplet : FaVolleyball;
+                                    return (
+                                        <div key={item} className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                                            <Icone className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+                                            <div>
+                                                <p className="text-xs font-bold text-slate-800">
+                                                    {item}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                                {!local.comodidades?.length && <p className="text-xs text-slate-500">Nenhuma comodidade cadastrada.</p>}
                             </div>
                         </div>
 
@@ -337,27 +358,15 @@ export function InformacoesQuadraAtleta() {
 
                             <ul className="space-y-1.5 text-[11px] text-slate-600 leading-relaxed">
                                 <li>
-                                    <strong className="text-slate-800">Calçado Obrigatório:</strong>{' '}
-                                    Exige-se uso exclusivo de tênis esportivo limpo com sola que não
-                                    deixe marcas no piso de madeira (non-marking).
+                                    <strong className="text-slate-800">Sobre a partida:</strong>{' '}
+                                    {evento.descricao}
                                 </li>
-                                <li>
-                                    <strong className="text-slate-800">
-                                        Cancelamento & Reembolso:
-                                    </strong>{' '}
-                                    Desistências com reembolso integral devem ser comunicadas pelo
-                                    app até 24 horas de antecedência.
-                                </li>
-                                <li>
-                                    <strong className="text-slate-800">Pontualidade:</strong>{' '}
-                                    Tolerância máxima de 10 minutos após o horário oficial (19:00).
-                                    O aquecimento ocorre entre 19:00 e 19:15.
-                                </li>
-                                <li>
-                                    <strong className="text-slate-800">Espírito Esportivo:</strong>{' '}
-                                    Partida amistosa (sets de 25 pontos com diferença mínima), sem
-                                    discussões ásperas ou conduta antidesportiva.
-                                </li>
+                                {evento.regras && (
+                                    <li>
+                                        <strong className="text-slate-800">Regras:</strong>{' '}
+                                        {evento.regras}
+                                    </li>
+                                )}
                             </ul>
                         </div>
                     </section>
@@ -373,7 +382,7 @@ export function InformacoesQuadraAtleta() {
                         <div className="relative h-48 w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
                             <iframe
                                 title="Localização GPS do Ginásio"
-                                src="https://maps.google.com/maps?q=-23.5819,-46.6897&z=16&output=embed"
+                                src={`https://maps.google.com/maps?q=${mapa}&z=16&output=embed`}
                                 className="w-full h-full border-0"
                                 loading="lazy"
                                 referrerPolicy="no-referrer-when-downgrade"
@@ -382,13 +391,13 @@ export function InformacoesQuadraAtleta() {
 
                         <div className="space-y-1">
                             <p className="text-xs font-bold text-slate-900">
-                                Esporte Clube Pinheiros
+                                {local.nome}
                             </p>
                             <p className="text-[11px] text-slate-500">
-                                Rua Tucumã, 142 - Jardim Europa, São Paulo - SP
+                                {enderecoCompleto}
                             </p>
                             <a
-                                href="https://www.google.com/maps/search/?api=1&query=-23.5819,-46.6897"
+                                href={`https://www.google.com/maps/search/?api=1&query=${mapa}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-block pt-1 text-[11px] font-semibold text-emerald-600 hover:text-emerald-700">
@@ -406,11 +415,11 @@ export function InformacoesQuadraAtleta() {
                                 Atletas Confirmados
                             </h2>
                             <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">
-                                12 / 12
+                                {evento.vagasOcupadas} / {evento.vagasTotal}
                             </span>
                         </div>
                         <p className="text-xs text-slate-400">
-                            Visualização Somente Leitura • Escalação da rodada
+                            Visualização Somente Leitura • A lista completa fica com o organizador
                         </p>
                     </div>
 
@@ -489,18 +498,18 @@ export function InformacoesQuadraAtleta() {
                     {/* Rodapé do Card: Organizador */}
                     <div className="pt-4 border-t border-slate-100 flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs">
-                            LM
+                            {iniciais(evento.organizador?.nome)}
                         </div>
                         <div>
                             <div className="flex items-center gap-1.5">
                                 <span className="text-xs font-bold text-slate-900">
-                                    Lucas Mendes
+                                    {evento.organizador?.nome}
                                 </span>
                                 <FiShield className="w-3.5 h-3.5 text-emerald-600" />
                             </div>
                             <p className="text-[11px] text-slate-500 flex items-center gap-1">
                                 <FaStar className="w-3 h-3 text-amber-400" />
-                                <span>4.98 (64 partidas organizadas)</span>
+                                <span>{organizador?.estatisticas?.mediaAvaliacao ?? '—'} ({organizador?.estatisticas?.eventosOrganizados ?? 0} partidas organizadas)</span>
                             </p>
                         </div>
                     </div>
