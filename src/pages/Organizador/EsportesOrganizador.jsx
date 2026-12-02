@@ -1,6 +1,35 @@
-import React from 'react';
+
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { listarEventos } from '../../services/esporteService';
+
+// Modalidades do banco que entram em cada card
+const GRUPOS = {
+  futebol: ['Futebol', 'Futsal'],
+  volei: ['Vôlei', 'Vôlei de Praia', 'Futevôlei'],
+  basquete: ['Basquete'],
+  corrida: ['Corrida'],
+  beach: ['Beach Tennis'],
+};
 
 export default function EsportesOrganizador() {
+  const navigate = useNavigate();
+  const [eventos, setEventos] = useState([]);
+
+  // Partidas abertas (futuras) de todas as modalidades
+  useEffect(() => {
+    listarEventos({ periodo: 'futuros', status: 'ATIVO', limit: 100 })
+      .then((resposta) => setEventos(resposta.data))
+      .catch(() => setEventos([]));
+  }, []);
+
+  const contar = (grupo) => {
+    const total = eventos.filter((e) => GRUPOS[grupo].includes(e.categoria?.nome)).length;
+    return `${total} ${total === 1 ? 'partida aberta' : 'partidas abertas'}`;
+  };
+
+  const abrirEspacos = () => navigate('/organizador/espacos');
+
   return (
     <main className="min-h-screen bg-[#f4f7fb] px-6 py-8 md:px-10 text-slate-800 font-sans">
       {/* Cabeçalho da Seção */}
@@ -20,7 +49,7 @@ export default function EsportesOrganizador() {
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
         
         {/* CARD 1: FUTEBOL */}
-        <div className="group relative bg-white rounded-2xl border border-slate-200 overflow-hidden cursor-pointer min-h-[215px] flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/5 hover:border-slate-300">
+        <div onClick={abrirEspacos} className="group relative bg-white rounded-2xl border border-slate-200 overflow-hidden cursor-pointer min-h-[215px] flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/5 hover:border-slate-300">
           <div
             className="absolute inset-0 bg-cover bg-center opacity-15 transition-all duration-500 group-hover:scale-105 group-hover:opacity-20"
             style={{ backgroundImage: "url('https://images.unsplash.com/photo-1575361204480-aadea25e6e68?auto=format&fit=crop&w=800&q=80')" }}
@@ -37,7 +66,7 @@ export default function EsportesOrganizador() {
                 </svg>
               </div>
               <span className="bg-white/90 border border-slate-200 text-slate-600 text-xs font-medium px-2.5 py-1 rounded-full">
-                6 quadras e campos
+                {contar('futebol')}
               </span>
             </div>
 
@@ -62,7 +91,7 @@ export default function EsportesOrganizador() {
         </div>
 
         {/* CARD 2: VÔLEI */}
-        <div className="group relative bg-white rounded-2xl border border-slate-200 overflow-hidden cursor-pointer min-h-[215px] flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/5 hover:border-slate-300">
+        <div onClick={abrirEspacos} className="group relative bg-white rounded-2xl border border-slate-200 overflow-hidden cursor-pointer min-h-[215px] flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/5 hover:border-slate-300">
           <div
             className="absolute inset-0 bg-cover bg-center opacity-15 transition-all duration-500 group-hover:scale-105 group-hover:opacity-20"
             style={{ backgroundImage: "url('https://images.unsplash.com/photo-1612872087720-bb876e2e67d1?auto=format&fit=crop&w=800&q=80')" }}
@@ -78,7 +107,7 @@ export default function EsportesOrganizador() {
                 </svg>
               </div>
               <span className="bg-white/90 border border-slate-200 text-slate-600 text-xs font-medium px-2.5 py-1 rounded-full">
-                5 quadras ativas
+                {contar('volei')}
               </span>
             </div>
 
@@ -103,7 +132,7 @@ export default function EsportesOrganizador() {
         </div>
 
         {/* CARD 3: BASQUETE */}
-        <div className="group relative bg-white rounded-2xl border border-slate-200 overflow-hidden cursor-pointer min-h-[215px] flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/5 hover:border-slate-300">
+        <div onClick={abrirEspacos} className="group relative bg-white rounded-2xl border border-slate-200 overflow-hidden cursor-pointer min-h-[215px] flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/5 hover:border-slate-300">
           <div
             className="absolute inset-0 bg-cover bg-center opacity-15 transition-all duration-500 group-hover:scale-105 group-hover:opacity-20"
             style={{ backgroundImage: "url('https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=800&q=80')" }}
@@ -119,7 +148,7 @@ export default function EsportesOrganizador() {
                 </svg>
               </div>
               <span className="bg-white/90 border border-slate-200 text-slate-600 text-xs font-medium px-2.5 py-1 rounded-full">
-                4 ginásios e tabelas
+                {contar('basquete')}
               </span>
             </div>
 
@@ -144,7 +173,7 @@ export default function EsportesOrganizador() {
         </div>
 
         {/* CARD 4: CORRIDA */}
-        <div className="group relative bg-white rounded-2xl border border-slate-200 overflow-hidden cursor-pointer min-h-[215px] flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/5 hover:border-slate-300">
+        <div onClick={abrirEspacos} className="group relative bg-white rounded-2xl border border-slate-200 overflow-hidden cursor-pointer min-h-[215px] flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/5 hover:border-slate-300">
           <div
             className="absolute inset-0 bg-cover bg-center opacity-15 transition-all duration-500 group-hover:scale-105 group-hover:opacity-20"
             style={{ backgroundImage: "url('https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=800&q=80')" }}
@@ -159,7 +188,7 @@ export default function EsportesOrganizador() {
                 </svg>
               </div>
               <span className="bg-white/90 border border-slate-200 text-slate-600 text-xs font-medium px-2.5 py-1 rounded-full">
-                3 circuitos mapeados
+                {contar('corrida')}
               </span>
             </div>
 
@@ -185,7 +214,7 @@ export default function EsportesOrganizador() {
         </div>
 
         {/* CARD 5: BEACH TENNIS */}
-        <div className="group relative bg-white rounded-2xl border border-slate-200 overflow-hidden cursor-pointer min-h-[215px] flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/5 hover:border-slate-300">
+        <div onClick={abrirEspacos} className="group relative bg-white rounded-2xl border border-slate-200 overflow-hidden cursor-pointer min-h-[215px] flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/5 hover:border-slate-300">
           <div
             className="absolute inset-0 bg-cover bg-center opacity-15 transition-all duration-500 group-hover:scale-105 group-hover:opacity-20"
             style={{ backgroundImage: "url('https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?auto=format&fit=crop&w=800&q=80')" }}
@@ -201,7 +230,7 @@ export default function EsportesOrganizador() {
                 </svg>
               </div>
               <span className="bg-white/90 border border-slate-200 text-slate-600 text-xs font-medium px-2.5 py-1 rounded-full">
-                6 quadras de areia
+                {contar('beach')}
               </span>
             </div>
 
@@ -250,7 +279,7 @@ export default function EsportesOrganizador() {
           </div>
         </div>
 
-        <button className="inline-flex items-center gap-1 bg-blue-50 hover:bg-blue-100 text-blue-600 text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors cursor-pointer">
+        <button onClick={abrirEspacos} className="inline-flex items-center gap-1 bg-blue-50 hover:bg-blue-100 text-blue-600 text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors cursor-pointer">
           Ver Todas as Quadras <span>›</span>
         </button>
       </section>
