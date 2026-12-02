@@ -34,7 +34,10 @@ export async function request(caminho, opcoes = {}) {
             localStorage.removeItem('token');
             localStorage.removeItem('usuario');
         }
-        throw new Error(dados?.error || `Erro ${resposta.status} ao acessar ${caminho}`);
+        // Erros de validação trazem o motivo em "detalhes" (ex.: "Telefone inválido")
+        const detalhe = dados?.detalhes?.[0]?.message;
+        const erro = dados?.error || `Erro ${resposta.status} ao acessar ${caminho}`;
+        throw new Error(detalhe ? `${erro}: ${detalhe}` : erro);
     }
 
     return dados;

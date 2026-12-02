@@ -40,7 +40,9 @@ export default function FormPerfil() {
         setSalvando(true);
         setMensagem('');
         // Organizador não tem posição nem vínculo
-        const dados = atleta ? form : { nome: form.nome, telefone: form.telefone, bairro: form.bairro, bio: form.bio };
+        const campos = atleta ? form : { nome: form.nome, telefone: form.telefone, bairro: form.bairro, bio: form.bio };
+        // Campos vazios não são enviados (a API recusa telefone vazio)
+        const dados = Object.fromEntries(Object.entries(campos).filter(([, valor]) => valor !== ''));
         try {
             await atualizarPerfil(dados);
             setUsuario(await recarregarUsuario());
