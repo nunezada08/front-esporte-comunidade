@@ -1,16 +1,78 @@
-# React + Vite
+# ArenaPulse — Front-end (Esporte e Comunidade)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Interface web do projeto **Esporte e Comunidade**, desenvolvido como projeto final do curso. O sistema conecta atletas e organizadores: o atleta encontra partidas, se inscreve (com fila de espera), faz check-in e reserva quadras; o organizador cadastra modalidades e espaços, acompanha participantes e confirma presenças.
 
-Currently, two official plugins are available:
+- **Sistema publicado:** https://esporte-comunidade-front.onrender.com
+- **API (back-end):** https://esporte-comunidade-api.onrender.com — repositório: https://github.com/Thales971/Projeto-Esporte-e-comunidade-backs
+- **Manual do usuário:** [docs/manual/MANUAL.md](docs/manual/MANUAL.md) (PDF na mesma pasta)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+> O site roda na hospedagem gratuita do Render: o primeiro acesso após um período parado pode levar de 30 a 60 segundos.
 
-## React Compiler
+## Tecnologias
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React 19 + Vite
+- Tailwind CSS 4
+- react-router-dom (rotas), zod (validação), react-icons e lucide-react (ícones)
+- Leaflet / react-leaflet (mapa com OpenStreetMap)
+- Comunicação com a API via `fetch` (sem bibliotecas HTTP extras)
 
-## Expanding the ESLint configuration
+## Como rodar
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Pré-requisitos: Node.js 20 ou superior e a API acessível (a de produção ou uma local).
+
+```bash
+# 1. instalar as dependências
+npm install
+
+# 2. configurar a URL da API
+cp .env.example .env
+# edite o .env se necessário:
+# VITE_API_URL=https://esporte-comunidade-api.onrender.com/api
+
+# 3. iniciar em modo de desenvolvimento
+npm run dev
+```
+
+Outros comandos: `npm run build` (gera a pasta `dist`) e `npm run lint`.
+
+Para usar uma API local, defina `VITE_API_URL=http://localhost:3000/api` (veja o README do back-end).
+
+## Contas de demonstração
+
+| Perfil | E-mail | Telefone | Senha |
+|---|---|---|---|
+| Atleta | atleta@teste.com | 11999990001 | 123456 |
+| Organizador | organizador@teste.com | 11999990002 | 123456 |
+
+O login aceita **e-mail ou telefone** (com ou sem máscara).
+
+## Páginas
+
+| Rota | Perfil | Descrição |
+|---|---|---|
+| `/` | Público | Login e criação de conta |
+| `/atleta/atividades` | Atleta | Minhas atividades: partidas inscritas, fila de espera, check-in e cancelamento |
+| `/atleta/quadra` | Atleta | Detalhe da partida: vagas, regras, mapa e participantes |
+| `/atleta/espacos` | Atleta | Espaços e quadras: busca e reserva de horários |
+| `/atleta/comunidades` | Atleta | Comunidade: partidas, organizadores bem avaliados e avaliações |
+| `/atleta/perfil` | Atleta | Perfil e foto |
+| `/organizador/esportes` | Organizador | Modalidades esportivas |
+| `/organizador/espacos` | Organizador | Espaços, quadras e reservas |
+| `/organizador/participantes` | Organizador | Participantes, lista de espera e check-in |
+| `/organizador/perfil` | Organizador | Perfil e foto |
+
+A página `/organizador/eventos` (Meus Eventos) está em revisão no PR #14.
+
+## Estrutura
+
+```
+src/
+  pages/        telas (Atleta, Organizador, Login)
+  components/   componentes compartilhados (cabeçalho, rodapé etc.)
+  services/     acesso à API (api.js, authService.js, esporteService.js)
+docs/manual/    manual do usuário com capturas de tela
+```
+
+## Equipe
+
+Thales, Vitor Boehm, Vitor Nunes, Lucas Tavares, Henrico e Kaike.
