@@ -35,3 +35,6 @@ export function enviarImagem(caminho, arquivo) {
 
 // Organizador: eventos criados por ele
 export const meusEventos = () => request('/eventos/minhas?limit=100');
+export const criarEvento = (dados) => request('/eventos', { method: 'POST', body: dados });
+export const editarEvento = (id, dados) => request(`/eventos/${id}`, { method: 'PUT', body: dados });
+export const excluirEvento = (id) => request(`/eventos/${id}`, { method: 'DELETE' });

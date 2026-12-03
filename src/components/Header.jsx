@@ -14,6 +14,7 @@ const LINKS = {
     ],
     ORGANIZADOR: [
         { para: '/organizador/esportes', texto: 'Esportes' },
+        { para: '/organizador/eventos', texto: 'Eventos' },
         { para: '/organizador/espacos', texto: 'Espaços' },
         { para: '/organizador/participantes', texto: 'Participantes' },
         { para: '/organizador/perfil', texto: 'Perfil' },

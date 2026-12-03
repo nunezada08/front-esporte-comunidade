@@ -16,6 +16,7 @@ import PerfilAtleta from './pages/Atleta/PerfilAtleta';
 // Páginas do Organizador
 import EspacosOrganizador from './pages/Organizador/EspacosOrganizador';
 import EsportesOrganizador from './pages/Organizador/EsportesOrganizador';
+import EventosOrganizador from './pages/Organizador/EventosOrganizador';
 import ParticipantesOrganizador from './pages/Organizador/ParticipantesOrganizador.jsx';
 import PerfilOrganizador from './pages/Organizador/PerfilOrganizador';
 
@@ -36,6 +37,7 @@ function App() {
                 {/* Rotas do Organizador (só entra quem fez login como organizador) */}
                 <Route path="/organizador/espacos" element={<RotaProtegida papel="ORGANIZADOR"><Layout><EspacosOrganizador /></Layout></RotaProtegida>} />
                 <Route path="/organizador/esportes" element={<RotaProtegida papel="ORGANIZADOR"><Layout><EsportesOrganizador /></Layout></RotaProtegida>} />
+                <Route path="/organizador/eventos" element={<RotaProtegida papel="ORGANIZADOR"><Layout><EventosOrganizador /></Layout></RotaProtegida>} />
                 <Route path="/organizador/participantes" element={<RotaProtegida papel="ORGANIZADOR"><ParticipantesOrganizador /></RotaProtegida>} />
                 <Route path="/organizador/perfil" element={<RotaProtegida papel="ORGANIZADOR"><Layout><PerfilOrganizador /></Layout></RotaProtegida>} />
 
