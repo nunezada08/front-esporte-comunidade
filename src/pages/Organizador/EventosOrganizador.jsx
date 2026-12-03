@@ -321,18 +321,19 @@ export default function EventosOrganizador() {
             )}
 
             {form && (
-                <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+                <div className="fixed inset-0 z-50 flex items-stretch sm:items-center justify-center p-0 sm:p-4">
                     <button type="button" className="absolute inset-0 bg-slate-900/40" aria-label="Fechar" onClick={fecharForm} />
                     <form
                         onSubmit={salvar}
-                        className="relative w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto bg-white sm:rounded-2xl rounded-t-2xl shadow-xl p-5 sm:p-6 space-y-4"
+                        className="relative w-full sm:max-w-2xl h-[100dvh] sm:h-auto sm:max-h-[92vh] bg-white sm:rounded-2xl shadow-xl p-5 sm:p-6 flex flex-col gap-4"
                     >
-                        <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-start justify-between gap-3 shrink-0">
                             <h2 className="text-lg font-bold text-slate-900">{editandoId ? 'Editar evento' : 'Novo evento'}</h2>
                             <button type="button" onClick={fecharForm} className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 cursor-pointer" aria-label="Fechar">
                                 <X size={18} />
                             </button>
                         </div>
+                        <div className="flex-1 overflow-y-auto space-y-4 pr-0.5">
 
                         <div className="grid gap-4 sm:grid-cols-2">
                             <Rotulo texto="Título"><input name="titulo" value={form.titulo} onChange={mudar} className={campo} /></Rotulo>
@@ -384,7 +385,8 @@ export default function EventosOrganizador() {
                         </div>
 
                         {erroForm && <MensagemErro mensagem={erroForm} />}
-                        <div className="flex flex-wrap gap-2 pt-1">
+                        </div>
+                        <div className="shrink-0 flex flex-wrap gap-2 pt-1">
                             <Botao type="submit" carregando={salvando}>{editandoId ? 'Salvar alterações' : 'Criar evento'}</Botao>
                             <Botao variante="secundario" onClick={fecharForm}>Cancelar</Botao>
                         </div>
