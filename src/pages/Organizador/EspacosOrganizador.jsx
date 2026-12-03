@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react';
 import { buscarAgenda, criarReserva, listarLocais } from '../../services/esporteService';
 import { request } from '../../services/api';
 import { formatarData, formatarDinheiro, formatarHora } from '../../utils/formatar';
+import { getUsuarioLogado } from '../../services/authService';
+import GerenciarLocais from '../../components/GerenciarLocais';
 
 // Ícone pelo tipo do local
 const ICONES = { Society: FaFutbol, Areia: FaVolleyball, Quadra: FaBasketball, 'Ginásio': FaBasketball };
@@ -56,6 +58,7 @@ export default function EspacosOrganizador() {
     const [versao, setVersao] = useState(0); // muda para recarregar a agenda
 
     const data = diaISO(dias);
+    const organizador = getUsuarioLogado()?.papel === 'ORGANIZADOR';
 
     // Locais ativos e as reservas do usuário
     useEffect(() => {
@@ -97,7 +100,7 @@ export default function EspacosOrganizador() {
         }
         try {
             await criarReserva({ localId: local.id, dataHoraInicio: selecionado.inicio, dataHoraFim: selecionado.fim });
-            setMensagem(`Reserva feita: ${local.nome}, ${selecionado.time}.`);
+            setMensagem(`Reserva feita: ${local.name}, ${selecionado.time}.`);
             setSelecionado(null);
             setVersao(versao + 1);
         } catch (err) {
@@ -135,11 +138,11 @@ export default function EspacosOrganizador() {
     const dataTexto = formatarData(`${data}T12:00:00`, { day: '2-digit', month: 'short' });
 
     return (
-        <div className="flex gap-8">
+        <div className="flex flex-col lg:flex-row gap-8">
             {/* Conteúdo Principal */}
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
                 {/* Cabeçalho da Página */}
-                <div className="flex items-start justify-between mb-8">
+                <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
                     <div>
                         <h1 className="text-3xl font-bold text-slate-900">
                             Espaços & Quadras Disponíveis
@@ -157,8 +160,8 @@ export default function EspacosOrganizador() {
                 </div>
 
                 {/* Barra de Filtros */}
-                <div className="flex items-center gap-3 mb-4">
-                    <div className="flex-1 relative">
+                <div className="flex flex-wrap items-center gap-3 mb-4">
+                    <div className="flex-1 min-w-48 relative">
                         <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                         <input
                             type="text"
@@ -206,6 +209,9 @@ export default function EspacosOrganizador() {
                     ))}
                 </div>
 
+                {/* Só o organizador cadastra e edita locais; o atleta usa esta tela para reservar */}
+                {organizador && <GerenciarLocais onAlterado={() => setVersao((v) => v + 1)} />}
+
                 {mensagem && <p className="mb-4 text-sm font-medium text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-2">{mensagem}</p>}
                 {courts.length === 0 && <p className="text-sm text-slate-500 bg-white border border-dashed border-slate-200 rounded-2xl p-8 text-center">Nenhuma quadra encontrada.</p>}
 
@@ -219,11 +225,17 @@ export default function EspacosOrganizador() {
                                 className="bg-white rounded-2xl border border-slate-100 overflow-hidden hover:shadow-md transition-all">
                                 {/* Imagem da Quadra */}
                                 <div className="relative h-56 bg-slate-200">
-                                    <img
-                                        src={court.image}
-                                        alt={court.name}
-                                        className="w-full h-full object-cover"
-                                    />
+                                    {court.image ? (
+                                        <img
+                                            src={court.image}
+                                            alt={court.name}
+                                            className="w-full h-full object-cover"
+                                        />
+                                    ) : (
+                                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-emerald-700 to-emerald-500 text-white/80">
+                                            <SportIcon className="w-12 h-12" />
+                                        </div>
+                                    )}
                                     <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm rounded-xl px-3 py-1.5 flex items-center gap-2">
                                         <SportIcon className="w-4 h-4 text-emerald-600" />
                                         <span className="text-xs font-semibold text-slate-800">
@@ -326,7 +338,7 @@ export default function EspacosOrganizador() {
             </div>
 
             {/* Sidebar Direita - Onde você já jogou */}
-            <aside className="w-80 shrink-0">
+            <aside className="w-full lg:w-80 shrink-0">
                 <div className="bg-white rounded-2xl border border-slate-100 p-6 sticky top-8">
                     <div className="flex items-center justify-between mb-4">
                         <h2 className="text-sm font-bold text-slate-900">Minhas reservas</h2>

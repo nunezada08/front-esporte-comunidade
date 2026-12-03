@@ -35,7 +35,7 @@ npm run dev
 
 Outros comandos: `npm run build` (gera a pasta `dist`) e `npm run lint`.
 
-Para usar uma API local, defina `VITE_API_URL=http://localhost:3000/api` (veja o README do back-end).
+Para usar uma API local, defina `VITE_API_URL=http://localhost:3001/api` (veja o README do back-end).
 
 ## Contas de demonstração
 
@@ -51,17 +51,18 @@ O login aceita **e-mail ou telefone** (com ou sem máscara).
 | Rota | Perfil | Descrição |
 |---|---|---|
 | `/` | Público | Login e criação de conta |
-| `/atleta/atividades` | Atleta | Minhas atividades: partidas inscritas, fila de espera, check-in e cancelamento |
+| `/atleta/atividades` | Atleta | Minhas atividades: partidas inscritas, fila de espera (com opção de sair), partidas concluídas e avaliação |
 | `/atleta/quadra` | Atleta | Detalhe da partida: vagas, regras, mapa e participantes |
 | `/atleta/espacos` | Atleta | Espaços e quadras: busca e reserva de horários |
 | `/atleta/comunidades` | Atleta | Comunidade: partidas, organizadores bem avaliados e avaliações |
 | `/atleta/perfil` | Atleta | Perfil e foto |
-| `/organizador/esportes` | Organizador | Modalidades esportivas |
-| `/organizador/espacos` | Organizador | Espaços, quadras e reservas |
+| `/organizador/esportes` | Organizador | Modalidades esportivas e cadastro de modalidades (criar, editar, excluir) |
+| `/organizador/eventos` | Organizador | Meus eventos: criar, editar, cancelar (avisa os inscritos) e excluir |
+| `/organizador/espacos` | Organizador | Espaços, quadras, reservas e cadastro de locais (criar, editar, excluir) |
 | `/organizador/participantes` | Organizador | Participantes, lista de espera e check-in |
 | `/organizador/perfil` | Organizador | Perfil e foto |
 
-A página `/organizador/eventos` (Meus Eventos) está em revisão no PR #14.
+Em todas as telas o sino do cabeçalho mostra as **notificações** (inscrição confirmada, promoção da fila, evento cancelado) e permite marcar todas como lidas. Endereços inexistentes mostram uma página 404.
 
 ## Estrutura
 

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { z } from 'zod';
-import { Calendar, MapPin, Plus, Pencil, Trash2, Users, Clock, X, ImagePlus, Search } from 'lucide-react';
+import { Calendar, MapPin, Plus, Pencil, Trash2, Users, Clock, X, ImagePlus, Search, Ban } from 'lucide-react';
 import Botao from '../../components/ui/Botao';
 import Badge from '../../components/ui/Badge';
 import { Carregando, MensagemErro } from '../../components/ui/Estados';
 import {
-    criarEvento, editarEvento, enviarImagem, excluirEvento, listarCategorias, listarLocais, meusEventos,
+    cancelarEvento, criarEvento, editarEvento, enviarImagem, excluirEvento, listarCategorias, listarLocais, meusEventos,
 } from '../../services/esporteService';
 import { formatarData, formatarHora, formatarDinheiro, NIVEIS, GENEROS } from '../../utils/formatar';
 
@@ -50,7 +50,7 @@ function Rotulo({ texto, children }) {
     );
 }
 
-function CardEvento({ evento, onEditar, onExcluir }) {
+function CardEvento({ evento, onEditar, onCancelar, onExcluir }) {
     const ocupadas = evento.vagasTotal - evento.vagasDisponiveis;
     const pct = evento.vagasTotal ? Math.round((ocupadas / evento.vagasTotal) * 100) : 0;
     const status = STATUS[evento.status] || { texto: evento.status, cor: 'cinza' };
@@ -114,10 +114,17 @@ function CardEvento({ evento, onEditar, onExcluir }) {
                 </div>
             </div>
 
-            <div className="px-4 pb-4 flex gap-2">
-                <Botao variante="secundario" className="flex-1" onClick={() => onEditar(evento)}>
-                    <Pencil size={14} /> Editar
-                </Botao>
+            <div className="px-4 pb-4 flex flex-wrap gap-2">
+                {evento.status === 'ATIVO' && (
+                    <>
+                        <Botao variante="secundario" className="flex-1" onClick={() => onEditar(evento)}>
+                            <Pencil size={14} /> Editar
+                        </Botao>
+                        <Botao variante="secundario" className="flex-1" onClick={() => onCancelar(evento)}>
+                            <Ban size={14} /> Cancelar
+                        </Botao>
+                    </>
+                )}
                 <Botao variante="perigo" className="flex-1" onClick={() => onExcluir(evento)}>
                     <Trash2 size={14} /> Excluir
                 </Botao>
@@ -228,6 +235,22 @@ export default function EventosOrganizador() {
         }
     }
 
+    // Cancelar: as inscrições são canceladas e os atletas recebem notificação
+    async function cancelar(e) {
+        const motivo = window.prompt(`Cancelar o evento "${e.titulo}"? Os inscritos serão avisados.
+Motivo (opcional):`);
+        if (motivo === null) return;
+        setMensagem('');
+        setErro('');
+        try {
+            const resposta = await cancelarEvento(e.id, motivo.trim());
+            setMensagem(`Evento cancelado. ${resposta.data.inscricoesCanceladas} inscrito(s) e ${resposta.data.removidosDaFila} da fila foram avisados.`);
+            setVersao((v) => v + 1);
+        } catch (err) {
+            setErro(err.message);
+        }
+    }
+
     async function excluir(e) {
         if (!window.confirm(`Excluir o evento "${e.titulo}"?`)) return;
         setMensagem('');
@@ -315,7 +338,7 @@ export default function EventosOrganizador() {
             ) : (
                 <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
                     {visiveis.map((e) => (
-                        <CardEvento key={e.id} evento={e} onEditar={editar} onExcluir={excluir} />
+                        <CardEvento key={e.id} evento={e} onEditar={editar} onCancelar={cancelar} onExcluir={excluir} />
                     ))}
                 </div>
             )}

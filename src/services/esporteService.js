@@ -38,3 +38,21 @@ export const meusEventos = () => request('/eventos/minhas?limit=100');
 export const criarEvento = (dados) => request('/eventos', { method: 'POST', body: dados });
 export const editarEvento = (id, dados) => request(`/eventos/${id}`, { method: 'PUT', body: dados });
 export const excluirEvento = (id) => request(`/eventos/${id}`, { method: 'DELETE' });
+export const cancelarEvento = (id, motivo) =>
+    request(`/eventos/${id}/cancelar`, { method: 'PATCH', body: motivo ? { motivo } : {} });
+
+// Atleta: sair da fila e avaliar partida em que esteve presente
+export const sairDaFila = (eventoId) => request(`/inscricoes/espera/${eventoId}`, { method: 'DELETE' });
+export const avaliarEvento = (dados) => request('/avaliacoes', { method: 'POST', body: dados });
+
+// Notificações do usuário logado
+export const listarNotificacoes = (filtros) => request(`/notificacoes${montarQuery({ limit: 10, ...filtros })}`);
+export const marcarNotificacoesLidas = () => request('/notificacoes/lidas', { method: 'PATCH' });
+
+// Organizador: cadastro de modalidades (categorias) e locais
+export const criarCategoria = (dados) => request('/categorias', { method: 'POST', body: dados });
+export const editarCategoria = (id, dados) => request(`/categorias/${id}`, { method: 'PUT', body: dados });
+export const excluirCategoria = (id) => request(`/categorias/${id}`, { method: 'DELETE' });
+export const criarLocal = (dados) => request('/locais', { method: 'POST', body: dados });
+export const editarLocal = (id, dados) => request(`/locais/${id}`, { method: 'PUT', body: dados });
+export const excluirLocal = (id) => request(`/locais/${id}`, { method: 'DELETE' });

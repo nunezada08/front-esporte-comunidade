@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { AtSign, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 
 import Header from '../components/Header';
 import Footer from '../components/Footer';
-import { login, cadastrar, rotaInicial } from '../services/authService';
+import { login, cadastrar, rotaInicial, getUsuarioLogado } from '../services/authService';
+import { getToken } from '../services/api';
 
 export default function Login() {
     const navigate = useNavigate();
@@ -16,6 +17,12 @@ export default function Login() {
     const [senha, setSenha] = useState('');
     const [erro, setErro] = useState('');
     const [carregando, setCarregando] = useState(false);
+
+    // Quem já está logado vai direto para a sua tela inicial
+    const usuarioLogado = getUsuarioLogado();
+    if (getToken() && usuarioLogado) {
+        return <Navigate to={rotaInicial(usuarioLogado)} replace />;
+    }
 
     const handleLogin = async (e) => {
         e.preventDefault();
