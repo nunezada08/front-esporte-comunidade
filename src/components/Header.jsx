@@ -2,6 +2,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { FaTableTennisPaddleBall } from 'react-icons/fa6';
 import { FiLogOut, FiUser } from 'react-icons/fi';
 import { getUsuarioLogado, sair } from '../services/authService';
+import Notificacoes from './Notificacoes';
 
 // Links de navegação de cada tipo de usuário
 const LINKS = {
@@ -65,6 +66,8 @@ export default function Header() {
             {/* Direita: Perfil do Usuário logado */}
             {usuario && (
                 <div className="flex items-center gap-3">
+                    <Notificacoes />
+
                     {/* Avatar */}
                     {usuario.fotoUrl ? (
                         <img src={usuario.fotoUrl} alt={usuario.nome} className="w-10 h-10 rounded-full object-cover" />
