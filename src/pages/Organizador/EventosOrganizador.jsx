@@ -1,20 +1,19 @@
 import { useEffect, useState } from 'react';
 import { z } from 'zod';
-import { FiCalendar, FiEdit2, FiMapPin, FiPlus, FiTrash2 } from 'react-icons/fi';
+import { Calendar, MapPin, Plus, Pencil, Trash2, Users, Clock, X, ImagePlus, Search } from 'lucide-react';
 import Botao from '../../components/ui/Botao';
 import Badge from '../../components/ui/Badge';
-import { Carregando, MensagemErro, Vazio } from '../../components/ui/Estados';
+import { Carregando, MensagemErro } from '../../components/ui/Estados';
 import {
     criarEvento, editarEvento, enviarImagem, excluirEvento, listarCategorias, listarLocais, meusEventos,
 } from '../../services/esporteService';
 import { formatarData, formatarHora, formatarDinheiro, NIVEIS, GENEROS } from '../../utils/formatar';
 
 const VAZIO = {
-    titulo: '', descricao: '', dataHora: '', duracaoMin: '60', vagasTotal: '10', preco: '0',
+    titulo: '', descricao: '', regras: '', dataHora: '', duracaoMin: '60', vagasTotal: '10', preco: '0',
     categoriaId: '', localId: '', nivel: 'LIVRE', genero: 'MISTO', imagemUrl: '',
 };
 
-// Validação rápida no navegador (a API valida de novo)
 const esquema = z.object({
     titulo: z.string().trim().min(3, 'O título precisa ter pelo menos 3 letras'),
     descricao: z.string().trim().min(3, 'A descrição precisa ter pelo menos 3 letras'),
@@ -28,7 +27,6 @@ const esquema = z.object({
     genero: z.string(),
 });
 
-// Valor do input datetime-local (hora local) a partir da data da API
 function paraInput(iso) {
     const d = new Date(iso);
     d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
@@ -36,6 +34,12 @@ function paraInput(iso) {
 }
 
 const campo = 'w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500';
+
+const STATUS = {
+    ATIVO: { texto: 'Ativo', cor: 'verde' },
+    CANCELADO: { texto: 'Cancelado', cor: 'vermelho' },
+    FINALIZADO: { texto: 'Finalizado', cor: 'cinza' },
+};
 
 function Rotulo({ texto, children }) {
     return (
@@ -46,19 +50,98 @@ function Rotulo({ texto, children }) {
     );
 }
 
+function CardEvento({ evento, onEditar, onExcluir }) {
+    const ocupadas = evento.vagasTotal - evento.vagasDisponiveis;
+    const pct = evento.vagasTotal ? Math.round((ocupadas / evento.vagasTotal) * 100) : 0;
+    const status = STATUS[evento.status] || { texto: evento.status, cor: 'cinza' };
+    const dataCurta = formatarData(evento.dataHora, { day: '2-digit', month: 'short' });
+    const diaSemana = formatarData(evento.dataHora, { weekday: 'short' });
+
+    return (
+        <article data-testid="evento-card" className="bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col shadow-sm hover:shadow-md transition-shadow">
+            <div className="relative h-40 bg-gradient-to-br from-emerald-700 to-emerald-500">
+                {evento.imagemUrl ? (
+                    <img src={evento.imagemUrl} alt={evento.titulo} className="h-full w-full object-cover" />
+                ) : (
+                    <div className="h-full w-full flex items-center justify-center text-white/80">
+                        <Calendar size={40} />
+                    </div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+                <span className="absolute top-3 right-3">
+                    <Badge cor={status.cor}>{status.texto}</Badge>
+                </span>
+                {evento.categoria && (
+                    <span
+                        className="absolute top-3 left-3 text-[11px] font-semibold px-2 py-0.5 rounded-md text-white"
+                        style={{ backgroundColor: evento.categoria.cor || '#059669' }}
+                    >
+                        {evento.categoria.nome}
+                    </span>
+                )}
+                <div className="absolute bottom-3 left-3 text-white text-xs font-semibold flex items-center gap-1.5">
+                    <Calendar size={13} />
+                    {diaSemana}, {dataCurta} às {formatarHora(evento.dataHora)}
+                </div>
+            </div>
+
+            <div className="p-4 flex-1 flex flex-col gap-2">
+                <h3 className="font-bold text-slate-900 leading-snug">{evento.titulo}</h3>
+                <p className="text-xs text-slate-500 flex items-center gap-1.5">
+                    <MapPin size={13} className="shrink-0 text-emerald-600" />
+                    <span className="truncate">{evento.local?.nome}{evento.local?.cidade ? ` • ${evento.local.cidade}` : ''}</span>
+                </p>
+                <p className="text-xs text-slate-500 flex items-center gap-1.5">
+                    <Clock size={13} className="shrink-0 text-emerald-600" />
+                    {evento.duracaoMin} min • {NIVEIS[evento.nivel] || evento.nivel} • {GENEROS[evento.genero] || evento.genero} • {formatarDinheiro(evento.preco)}
+                </p>
+
+                <div className="mt-auto pt-2">
+                    <div className="flex items-center justify-between text-xs mb-1">
+                        <span className="flex items-center gap-1 font-medium text-slate-600">
+                            <Users size={13} /> {ocupadas}/{evento.vagasTotal} vagas
+                        </span>
+                        <span className={`font-semibold ${pct >= 100 ? 'text-amber-600' : 'text-emerald-700'}`}>
+                            {pct >= 100 ? 'Lotado' : `${evento.vagasDisponiveis} livres`}
+                        </span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                        <div
+                            className={`h-full rounded-full ${pct >= 100 ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                            style={{ width: `${Math.min(pct, 100)}%` }}
+                        />
+                    </div>
+                </div>
+            </div>
+
+            <div className="px-4 pb-4 flex gap-2">
+                <Botao variante="secundario" className="flex-1" onClick={() => onEditar(evento)}>
+                    <Pencil size={14} /> Editar
+                </Botao>
+                <Botao variante="perigo" className="flex-1" onClick={() => onExcluir(evento)}>
+                    <Trash2 size={14} /> Excluir
+                </Botao>
+            </div>
+        </article>
+    );
+}
+
 export default function EventosOrganizador() {
     const [eventos, setEventos] = useState([]);
     const [categorias, setCategorias] = useState([]);
     const [locais, setLocais] = useState([]);
-    const [form, setForm] = useState(null); // null = formulário fechado
+    const [form, setForm] = useState(null);
     const [editandoId, setEditandoId] = useState(null);
     const [arquivo, setArquivo] = useState(null);
+    const [preview, setPreview] = useState('');
     const [carregando, setCarregando] = useState(true);
     const [salvando, setSalvando] = useState(false);
     const [erro, setErro] = useState('');
     const [erroForm, setErroForm] = useState('');
     const [mensagem, setMensagem] = useState('');
-    const [versao, setVersao] = useState(0); // muda para recarregar a lista
+    const [versao, setVersao] = useState(0);
+    const [busca, setBusca] = useState('');
+    const [filtroStatus, setFiltroStatus] = useState('ATIVO');
 
     useEffect(() => {
         async function carregar() {
@@ -80,25 +163,42 @@ export default function EventosOrganizador() {
 
     function escolherImagem(e) {
         const arq = e.target.files[0];
-        if (arq && arq.size > 5 * 1024 * 1024) { setErroForm('A imagem deve ter no máximo 5 MB.'); e.target.value = ''; return; }
+        if (arq && arq.size > 5 * 1024 * 1024) {
+            setErroForm('A imagem deve ter no máximo 5 MB.');
+            e.target.value = '';
+            return;
+        }
         setErroForm('');
         setArquivo(arq || null);
+        setPreview(arq ? URL.createObjectURL(arq) : '');
+    }
+
+    function fecharForm() {
+        if (preview) URL.revokeObjectURL(preview);
+        setForm(null);
+        setArquivo(null);
+        setPreview('');
+        setErroForm('');
     }
 
     function novo() {
         setEditandoId(null);
         setForm(VAZIO);
         setArquivo(null);
+        setPreview('');
         setErroForm('');
     }
 
     function editar(e) {
         setEditandoId(e.id);
         setArquivo(null);
+        setPreview('');
         setForm({
-            titulo: e.titulo, descricao: e.descricao, dataHora: paraInput(e.dataHora), duracaoMin: String(e.duracaoMin),
-            vagasTotal: String(e.vagasTotal), preco: String(e.preco), categoriaId: String(e.categoriaId), localId: String(e.localId),
-            nivel: e.nivel, genero: e.genero, imagemUrl: e.imagemUrl || '', regras: e.regras || undefined,
+            titulo: e.titulo, descricao: e.descricao, regras: e.regras || '',
+            dataHora: paraInput(e.dataHora), duracaoMin: String(e.duracaoMin),
+            vagasTotal: String(e.vagasTotal), preco: String(e.preco),
+            categoriaId: String(e.categoriaId), localId: String(e.localId),
+            nivel: e.nivel, genero: e.genero, imagemUrl: e.imagemUrl || '',
         });
         setErroForm('');
     }
@@ -110,18 +210,16 @@ export default function EventosOrganizador() {
         const teste = esquema.safeParse(form);
         if (!teste.success) { setErroForm(teste.error.issues[0].message); return; }
 
-        const { imagemUrl, regras } = form;
         const dados = { ...teste.data, dataHora: new Date(form.dataHora).toISOString() };
-        if (regras) dados.regras = regras;
-        if (imagemUrl) dados.imagemUrl = imagemUrl;
+        if (form.regras?.trim()) dados.regras = form.regras.trim();
+        if (form.imagemUrl) dados.imagemUrl = form.imagemUrl;
 
         setSalvando(true);
         try {
             const resposta = editandoId ? await editarEvento(editandoId, dados) : await criarEvento(dados);
-            // A API precisa do id do evento para receber a imagem
             if (arquivo) await enviarImagem(`/uploads/eventos/${resposta.data.id}`, arquivo);
             setMensagem(editandoId ? 'Evento atualizado!' : 'Evento criado!');
-            setForm(null);
+            fecharForm();
             setVersao((v) => v + 1);
         } catch (err) {
             setErroForm(err.message);
@@ -142,94 +240,155 @@ export default function EventosOrganizador() {
         }
     }
 
+    const texto = busca.toLowerCase();
+    const visiveis = eventos.filter((e) =>
+        (!filtroStatus || e.status === filtroStatus) &&
+        (!texto || `${e.titulo} ${e.local?.nome} ${e.categoria?.nome}`.toLowerCase().includes(texto)))
+        .sort((a, b) => new Date(a.dataHora) - new Date(b.dataHora));
+
+    const ativos = eventos.filter((e) => e.status === 'ATIVO').length;
+    const localEscolhido = locais.find((l) => String(l.id) === String(form?.localId));
+
     if (carregando) return <Carregando />;
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-900">Meus Eventos</h1>
-                    <p className="text-sm text-slate-500">Crie, edite e exclua os eventos que você organiza.</p>
+                    <p className="text-sm text-slate-500">Crie, edite e acompanhe as partidas que você organiza.</p>
+                    <div className="flex flex-wrap gap-2 mt-3">
+                        <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">{ativos} ativos</span>
+                        <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">{eventos.length} no total</span>
+                    </div>
                 </div>
-                <Botao onClick={novo}><FiPlus /> Novo evento</Botao>
+                <Botao onClick={novo}><Plus size={16} /> Novo evento</Botao>
             </div>
 
             {erro && <MensagemErro mensagem={erro} />}
             {mensagem && <p className="text-sm text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl p-4">{mensagem}</p>}
 
-            {form && (
-                <form onSubmit={salvar} className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
-                    <h2 className="text-lg font-bold text-slate-900">{editandoId ? 'Editar evento' : 'Novo evento'}</h2>
-                    <div className="grid gap-4 md:grid-cols-2">
-                        <Rotulo texto="Título"><input name="titulo" value={form.titulo} onChange={mudar} className={campo} /></Rotulo>
-                        <Rotulo texto="Data e hora"><input type="datetime-local" name="dataHora" value={form.dataHora} onChange={mudar} className={campo} /></Rotulo>
-                        <Rotulo texto="Esporte">
-                            <select name="categoriaId" value={form.categoriaId} onChange={mudar} className={campo}>
-                                <option value="">Selecione</option>
-                                {categorias.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
-                            </select>
-                        </Rotulo>
-                        <Rotulo texto="Local">
-                            <select name="localId" value={form.localId} onChange={mudar} className={campo}>
-                                <option value="">Selecione</option>
-                                {locais.map((l) => <option key={l.id} value={l.id}>{l.nome} - {l.cidade}</option>)}
-                            </select>
-                        </Rotulo>
-                        <Rotulo texto="Vagas"><input type="number" name="vagasTotal" value={form.vagasTotal} onChange={mudar} className={campo} /></Rotulo>
-                        <Rotulo texto="Duração (minutos)"><input type="number" name="duracaoMin" value={form.duracaoMin} onChange={mudar} className={campo} /></Rotulo>
-                        <Rotulo texto="Preço (R$)"><input type="number" step="0.01" name="preco" value={form.preco} onChange={mudar} className={campo} /></Rotulo>
-                        <div className="grid grid-cols-2 gap-4">
-                            <Rotulo texto="Nível">
-                                <select name="nivel" value={form.nivel} onChange={mudar} className={campo}>
-                                    {Object.entries(NIVEIS).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
-                                </select>
-                            </Rotulo>
-                            <Rotulo texto="Gênero">
-                                <select name="genero" value={form.genero} onChange={mudar} className={campo}>
-                                    {Object.entries(GENEROS).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
-                                </select>
-                            </Rotulo>
+            <div className="flex flex-col sm:flex-row gap-3 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
+                <div className="relative flex-1">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+                    <input
+                        type="text"
+                        value={busca}
+                        onChange={(e) => setBusca(e.target.value)}
+                        placeholder="Buscar por título, local ou esporte..."
+                        className="w-full pl-9 pr-3 py-2 bg-transparent text-sm focus:outline-none text-slate-700"
+                    />
+                </div>
+                <div className="flex gap-1 overflow-x-auto px-1">
+                    {[
+                        { id: '', texto: 'Todos' },
+                        { id: 'ATIVO', texto: 'Ativos' },
+                        { id: 'FINALIZADO', texto: 'Finalizados' },
+                        { id: 'CANCELADO', texto: 'Cancelados' },
+                    ].map((opcao) => (
+                        <button
+                            key={opcao.id || 'todos'}
+                            type="button"
+                            onClick={() => setFiltroStatus(opcao.id)}
+                            className={`whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${filtroStatus === opcao.id ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+                        >
+                            {opcao.texto}
+                        </button>
+                    ))}
+                </div>
+            </div>
+
+            {visiveis.length === 0 ? (
+                <div className="bg-white border border-dashed border-slate-200 rounded-2xl p-10 text-center">
+                    <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
+                        <Calendar size={28} />
+                    </div>
+                    <p className="text-sm text-slate-500">
+                        {eventos.length === 0 ? 'Você ainda não criou nenhum evento.' : 'Nenhum evento encontrado com esses filtros.'}
+                    </p>
+                    {eventos.length === 0 && (
+                        <div className="mt-4">
+                            <Botao onClick={novo}><Plus size={16} /> Criar primeiro evento</Botao>
                         </div>
-                    </div>
-                    <Rotulo texto="Descrição"><textarea name="descricao" rows={3} value={form.descricao} onChange={mudar} className={campo} /></Rotulo>
-
-                    <div className="flex items-center gap-4">
-                        {form.imagemUrl && !arquivo && <img src={form.imagemUrl} alt="Imagem do evento" className="w-24 h-16 rounded-xl object-cover" />}
-                        <Rotulo texto="Imagem do evento (até 5 MB)">
-                            <input type="file" name="imagem" accept="image/jpeg,image/png,image/webp,image/gif" onChange={escolherImagem} className="text-sm" />
-                        </Rotulo>
-                    </div>
-
-                    {erroForm && <MensagemErro mensagem={erroForm} />}
-                    <div className="flex gap-2">
-                        <Botao type="submit" carregando={salvando}>{editandoId ? 'Salvar alterações' : 'Criar evento'}</Botao>
-                        <Botao variante="secundario" onClick={() => setForm(null)}>Cancelar</Botao>
-                    </div>
-                </form>
+                    )}
+                </div>
+            ) : (
+                <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
+                    {visiveis.map((e) => (
+                        <CardEvento key={e.id} evento={e} onEditar={editar} onExcluir={excluir} />
+                    ))}
+                </div>
             )}
 
-            {eventos.length === 0 ? (
-                <Vazio texto="Você ainda não criou nenhum evento." />
-            ) : (
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    {eventos.map((e) => (
-                        <article key={e.id} data-testid="evento-card" className="bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col">
-                            {e.imagemUrl && <img src={e.imagemUrl} alt={e.titulo} className="h-36 w-full object-cover" />}
-                            <div className="p-4 flex-1 space-y-2">
-                                <div className="flex items-start justify-between gap-2">
-                                    <h3 className="font-bold text-slate-900">{e.titulo}</h3>
-                                    <Badge cor={e.status === 'ATIVO' ? 'verde' : e.status === 'CANCELADO' ? 'vermelho' : 'cinza'}>{e.status}</Badge>
-                                </div>
-                                <p className="text-xs text-slate-500 flex items-center gap-1"><FiCalendar /> {formatarData(e.dataHora)} às {formatarHora(e.dataHora)}</p>
-                                <p className="text-xs text-slate-500 flex items-center gap-1"><FiMapPin /> {e.local?.nome}</p>
-                                <p className="text-xs text-slate-500">{e.categoria?.nome} · {e.vagasTotal - e.vagasDisponiveis}/{e.vagasTotal} vagas · {formatarDinheiro(e.preco)}</p>
+            {form && (
+                <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+                    <button type="button" className="absolute inset-0 bg-slate-900/40" aria-label="Fechar" onClick={fecharForm} />
+                    <form
+                        onSubmit={salvar}
+                        className="relative w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto bg-white sm:rounded-2xl rounded-t-2xl shadow-xl p-5 sm:p-6 space-y-4"
+                    >
+                        <div className="flex items-start justify-between gap-3">
+                            <h2 className="text-lg font-bold text-slate-900">{editandoId ? 'Editar evento' : 'Novo evento'}</h2>
+                            <button type="button" onClick={fecharForm} className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 cursor-pointer" aria-label="Fechar">
+                                <X size={18} />
+                            </button>
+                        </div>
+
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <Rotulo texto="Título"><input name="titulo" value={form.titulo} onChange={mudar} className={campo} /></Rotulo>
+                            <Rotulo texto="Data e hora"><input type="datetime-local" name="dataHora" value={form.dataHora} onChange={mudar} className={campo} /></Rotulo>
+                            <Rotulo texto="Esporte">
+                                <select name="categoriaId" value={form.categoriaId} onChange={mudar} className={campo}>
+                                    <option value="">Selecione</option>
+                                    {categorias.filter((c) => !String(c.nome).startsWith('TESTE')).map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+                                </select>
+                            </Rotulo>
+                            <Rotulo texto="Local">
+                                <select name="localId" value={form.localId} onChange={mudar} className={campo}>
+                                    <option value="">Selecione</option>
+                                    {locais.filter((l) => !String(l.nome).startsWith('TESTE')).map((l) => (
+                                        <option key={l.id} value={l.id}>{l.nome} — {l.cidade} (até {l.capacidade})</option>
+                                    ))}
+                                </select>
+                                {localEscolhido && <p className="text-[11px] text-slate-500 mt-1">Capacidade do local: {localEscolhido.capacidade} vagas</p>}
+                            </Rotulo>
+                            <Rotulo texto="Vagas"><input type="number" name="vagasTotal" value={form.vagasTotal} onChange={mudar} className={campo} /></Rotulo>
+                            <Rotulo texto="Duração (minutos)"><input type="number" name="duracaoMin" value={form.duracaoMin} onChange={mudar} className={campo} /></Rotulo>
+                            <Rotulo texto="Preço (R$)"><input type="number" step="0.01" name="preco" value={form.preco} onChange={mudar} className={campo} /></Rotulo>
+                            <div className="grid grid-cols-2 gap-3">
+                                <Rotulo texto="Nível">
+                                    <select name="nivel" value={form.nivel} onChange={mudar} className={campo}>
+                                        {Object.entries(NIVEIS).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+                                    </select>
+                                </Rotulo>
+                                <Rotulo texto="Gênero">
+                                    <select name="genero" value={form.genero} onChange={mudar} className={campo}>
+                                        {Object.entries(GENEROS).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+                                    </select>
+                                </Rotulo>
                             </div>
-                            <div className="p-4 pt-0 flex gap-2">
-                                <Botao variante="secundario" onClick={() => editar(e)}><FiEdit2 /> Editar</Botao>
-                                <Botao variante="perigo" onClick={() => excluir(e)}><FiTrash2 /> Excluir</Botao>
-                            </div>
-                        </article>
-                    ))}
+                        </div>
+
+                        <Rotulo texto="Descrição"><textarea name="descricao" rows={3} value={form.descricao} onChange={mudar} className={campo} /></Rotulo>
+                        <Rotulo texto="Regras (opcional)"><textarea name="regras" rows={2} value={form.regras} onChange={mudar} className={campo} /></Rotulo>
+
+                        <div className="flex flex-wrap items-center gap-4">
+                            {(preview || form.imagemUrl) && (
+                                <img src={preview || form.imagemUrl} alt="Imagem do evento" className="w-28 h-20 rounded-xl object-cover border border-slate-200" />
+                            )}
+                            <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+                                <ImagePlus size={16} />
+                                Imagem do evento (até 5 MB)
+                                <input type="file" name="imagem" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={escolherImagem} />
+                            </label>
+                        </div>
+
+                        {erroForm && <MensagemErro mensagem={erroForm} />}
+                        <div className="flex flex-wrap gap-2 pt-1">
+                            <Botao type="submit" carregando={salvando}>{editandoId ? 'Salvar alterações' : 'Criar evento'}</Botao>
+                            <Botao variante="secundario" onClick={fecharForm}>Cancelar</Botao>
+                        </div>
+                    </form>
                 </div>
             )}
         </div>
