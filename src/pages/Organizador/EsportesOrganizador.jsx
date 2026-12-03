@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { listarEventos } from '../../services/esporteService';
+import GerenciarModalidades from '../../components/GerenciarModalidades';
 
 // Modalidades do banco que entram em cada card
 const GRUPOS = {
@@ -283,6 +284,8 @@ export default function EsportesOrganizador() {
           Ver Todas as Quadras <span>›</span>
         </button>
       </section>
+
+      <GerenciarModalidades />
     </main>
   );
 }
