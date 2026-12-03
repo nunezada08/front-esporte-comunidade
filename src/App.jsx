@@ -7,20 +7,46 @@ import { Carregando } from './components/ui/Estados';
 // Página inicial / Login (carrega junto, é a primeira tela)
 import Login from './pages/Login';
 
-// As demais páginas são baixadas só quando o usuário entra nelas (deixa o site mais leve)
-const ComunidadesAmigosAtleta = lazy(() => import('./pages/Atleta/ComunidadesAmigosAtleta'));
-const EspacosQuadrasAtleta = lazy(() => import('./pages/Atleta/EspacosQuadrasAtleta'));
-const InformacoesQuadraAtleta = lazy(() => import('./pages/Atleta/InformacoesQuadraAtleta'));
-const MinhasAtividadesAtleta = lazy(() => import('./pages/Atleta/MinhasAtividadesAtleta'));
-const PerfilAtleta = lazy(() => import('./pages/Atleta/PerfilAtleta'));
+// Tela mostrada se uma página não conseguir ser baixada (sem internet, por exemplo)
+function FalhaAoCarregar() {
+    return (
+        <main className="min-h-screen flex flex-col items-center justify-center gap-3 p-6 text-center">
+            <p className="text-sm text-slate-600">Não foi possível carregar esta página. Verifique a conexão.</p>
+            <button type="button" onClick={() => window.location.reload()} className="px-4 py-2 rounded-xl bg-[#056839] text-white text-sm font-semibold cursor-pointer">
+                Tentar de novo
+            </button>
+        </main>
+    );
+}
 
-const EspacosOrganizador = lazy(() => import('./pages/Organizador/EspacosOrganizador'));
-const EsportesOrganizador = lazy(() => import('./pages/Organizador/EsportesOrganizador'));
-const EventosOrganizador = lazy(() => import('./pages/Organizador/EventosOrganizador'));
-const ParticipantesOrganizador = lazy(() => import('./pages/Organizador/ParticipantesOrganizador'));
-const PerfilOrganizador = lazy(() => import('./pages/Organizador/PerfilOrganizador'));
+// As demais páginas são baixadas só quando o usuário entra nelas (deixa o site mais leve).
+// Se o site foi atualizado enquanto estava aberto, o arquivo antigo some: recarrega uma vez para pegar o novo.
+const carregar = (importar) => lazy(() => importar()
+    .then((modulo) => {
+        sessionStorage.removeItem('recarregouPagina');
+        return modulo;
+    })
+    .catch(() => {
+        if (!sessionStorage.getItem('recarregouPagina')) {
+            sessionStorage.setItem('recarregouPagina', 'sim');
+            window.location.reload();
+        }
+        return { default: FalhaAoCarregar };
+    }));
 
-const NaoEncontrada = lazy(() => import('./pages/NaoEncontrada'));
+const ComunidadesAmigosAtleta = carregar(() => import('./pages/Atleta/ComunidadesAmigosAtleta'));
+const EspacosQuadrasAtleta = carregar(() => import('./pages/Atleta/EspacosQuadrasAtleta'));
+const InformacoesQuadraAtleta = carregar(() => import('./pages/Atleta/InformacoesQuadraAtleta'));
+const MinhasAtividadesAtleta = carregar(() => import('./pages/Atleta/MinhasAtividadesAtleta'));
+const PerfilAtleta = carregar(() => import('./pages/Atleta/PerfilAtleta'));
+
+const EspacosOrganizador = carregar(() => import('./pages/Organizador/EspacosOrganizador'));
+const EsportesOrganizador = carregar(() => import('./pages/Organizador/EsportesOrganizador'));
+const EventosOrganizador = carregar(() => import('./pages/Organizador/EventosOrganizador'));
+const ParticipantesOrganizador = carregar(() => import('./pages/Organizador/ParticipantesOrganizador'));
+const PerfilOrganizador = carregar(() => import('./pages/Organizador/PerfilOrganizador'));
+
+const NaoEncontrada = carregar(() => import('./pages/NaoEncontrada'));
 
 function App() {
     return (

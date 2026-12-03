@@ -30,9 +30,11 @@ export async function request(caminho, opcoes = {}) {
 
     if (!resposta.ok) {
         // Token vencido: limpa a sessão
-        if (resposta.status === 401 && token) {
+        // (a troca de senha também responde 401 quando a senha atual está errada: ali o token é válido)
+        if (resposta.status === 401 && token && caminho !== '/auth/password') {
             localStorage.removeItem('token');
             localStorage.removeItem('usuario');
+            if (window.location.pathname !== '/') window.location.assign('/');
         }
         // Erros de validação trazem o motivo em "detalhes" (ex.: "Telefone inválido")
         const detalhe = dados?.detalhes?.[0]?.message;
