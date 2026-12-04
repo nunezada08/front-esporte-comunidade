@@ -12,19 +12,66 @@ export default function VideoFundo() {
     const videos = useRef([]);
     const [atual, setAtual] = useState(0);
     const [progresso, setProgresso] = useState(0);
+    // pausado: a pessoa apertou pausa (ou pediu menos animação). bloqueado: o navegador não deixou tocar sozinho
     const [pausado, setPausado] = useState(reduzirMovimento);
+    const [bloqueado, setBloqueado] = useState(false);
 
     // O vídeo da vez sempre começa do início
     useEffect(() => {
         videos.current[atual].currentTime = 0;
     }, [atual]);
 
-    // Toca ou pausa o vídeo da vez (se o navegador bloquear, mostra o botão de tocar)
+    // Toca o vídeo da vez sozinho. Se o navegador interromper (aba no fundo, vídeo ainda carregando),
+    // tenta de novo quando o vídeo estiver pronto ou a aba voltar para a frente
     useEffect(() => {
         const video = videos.current[atual];
-        if (pausado) video.pause();
-        else video.play().catch(() => setPausado(true));
+        if (pausado) {
+            video.pause();
+            return undefined;
+        }
+
+        const tocar = () => {
+            video.play()
+                .then(() => setBloqueado(false))
+                .catch((erro) => {
+                    // Só NotAllowedError quer dizer bloqueio de verdade; os outros erros passam sozinhos
+                    if (erro.name === 'NotAllowedError') setBloqueado(true);
+                });
+        };
+        const aoVoltarParaAba = () => {
+            if (document.visibilityState === 'visible') tocar();
+        };
+
+        tocar();
+        video.addEventListener('canplay', tocar);
+        document.addEventListener('visibilitychange', aoVoltarParaAba);
+        return () => {
+            video.removeEventListener('canplay', tocar);
+            document.removeEventListener('visibilitychange', aoVoltarParaAba);
+        };
     }, [atual, pausado]);
+
+    // Se o navegador bloqueou, o vídeo começa no primeiro clique, toque ou tecla em qualquer lugar da página
+    useEffect(() => {
+        if (!bloqueado || pausado) return undefined;
+        const destravar = () => {
+            videos.current[atual].play().then(() => setBloqueado(false)).catch(() => {});
+        };
+        const eventos = ['pointerdown', 'keydown', 'touchend'];
+        eventos.forEach((evento) => window.addEventListener(evento, destravar));
+        return () => eventos.forEach((evento) => window.removeEventListener(evento, destravar));
+    }, [bloqueado, pausado, atual]);
+
+    const parado = pausado || bloqueado;
+
+    function alternar() {
+        if (bloqueado) {
+            videos.current[atual].play().then(() => setBloqueado(false)).catch(() => {});
+            setPausado(false);
+            return;
+        }
+        setPausado(!pausado);
+    }
 
     function irPara(indice) {
         setProgresso(0);
@@ -46,10 +93,15 @@ export default function VideoFundo() {
                 {VIDEOS.map((src, i) => (
                     <video
                         key={src}
-                        ref={(el) => { videos.current[i] = el; }}
+                        ref={(el) => {
+                            videos.current[i] = el;
+                            // O React não escreve o atributo "muted" no HTML; alguns navegadores só deixam tocar sozinho com ele
+                            if (el) el.defaultMuted = true;
+                        }}
                         src={src}
                         muted
                         playsInline
+                        autoPlay={i === 0 && !reduzirMovimento}
                         preload={i === atual || i === (atual + 1) % VIDEOS.length ? 'auto' : 'metadata'}
                         onTimeUpdate={(e) => aoTocar(e, i)}
                         className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-out ${i === atual ? 'opacity-100' : 'opacity-0'}`}
@@ -79,10 +131,10 @@ export default function VideoFundo() {
                 </div>
                 <button
                     type="button"
-                    onClick={() => setPausado(!pausado)}
-                    aria-label={pausado ? 'Tocar vídeo de fundo' : 'Pausar vídeo de fundo'}
+                    onClick={alternar}
+                    aria-label={parado ? 'Tocar vídeo de fundo' : 'Pausar vídeo de fundo'}
                     className="w-9 h-9 rounded-full border border-white/25 bg-white/10 backdrop-blur-md text-white flex items-center justify-center hover:bg-white/20 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                    {pausado ? <Play size={15} /> : <Pause size={15} />}
+                    {parado ? <Play size={15} /> : <Pause size={15} />}
                 </button>
             </div>
         </>
