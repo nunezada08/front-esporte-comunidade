@@ -9,6 +9,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet" />
+    <!-- Aplica o tema salvo (claro/escuro) antes da página aparecer, para não piscar branco. Sem escolha, segue o sistema. -->
+    <script>
+      (function () {
+        var tema = null;
+        try { tema = localStorage.getItem('tema'); } catch (e) { /* localStorage bloqueado */ }
+        if (tema === 'escuro' || (!tema && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

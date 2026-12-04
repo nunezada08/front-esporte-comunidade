@@ -77,7 +77,7 @@ export default function Login() {
     };
 
     return (
-        <div className="relative min-h-[100svh] flex flex-col text-white overflow-hidden font-sans">
+        <div className="tema-fixo relative min-h-[100svh] flex flex-col text-white overflow-hidden font-sans">
             <VideoFundo />
             <div className="absolute inset-0 bg-[#081A33]/55" />
             <div className="absolute inset-0 bg-gradient-to-r from-[#081A33]/85 via-[#081A33]/40 to-transparent" />

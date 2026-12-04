@@ -3,6 +3,7 @@ import { FaTableTennisPaddleBall } from 'react-icons/fa6';
 import { FiLogOut, FiUser } from 'react-icons/fi';
 import { getUsuarioLogado, rotaInicial, sair } from '../services/authService';
 import Notificacoes from './Notificacoes';
+import BotaoTema from './BotaoTema';
 
 // Links de navegação de cada tipo de usuário
 const LINKS = {
@@ -70,6 +71,7 @@ export default function Header() {
                 {/* Direita: Perfil do Usuário logado */}
                 {usuario && (
                     <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                        <BotaoTema />
                         <Notificacoes />
 
                         {/* Avatar */}

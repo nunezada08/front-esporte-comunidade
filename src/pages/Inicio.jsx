@@ -4,6 +4,7 @@ import { FaTableTennisPaddleBall } from 'react-icons/fa6';
 import { MapPin } from 'lucide-react';
 
 import VideoFundo from '../components/VideoFundo';
+import BotaoTema from '../components/BotaoTema';
 import Footer from '../components/Footer';
 import { Carregando, MensagemErro, Vazio } from '../components/ui/Estados';
 import { listarCategorias, listarEventos, resumoEventos } from '../services/esporteService';
@@ -68,7 +69,7 @@ export default function Inicio() {
     return (
         <div className="min-h-screen flex flex-col bg-[#F6F9F8] text-slate-800 font-sans">
             {/* TOPO COM VÍDEO */}
-            <section className="relative min-h-[100svh] flex flex-col text-white overflow-hidden">
+            <section className="tema-fixo relative min-h-[100svh] flex flex-col text-white overflow-hidden">
                 <VideoFundo />
                 <div className="absolute inset-0 bg-gradient-to-r from-[#081A33]/90 via-[#081A33]/55 to-[#081A33]/10" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#081A33]/80 via-transparent to-[#081A33]/50" />
@@ -88,6 +89,7 @@ export default function Inicio() {
                     </nav>
 
                     <div className="flex items-center gap-2">
+                        <BotaoTema sobreVideo />
                         {usuario ? (
                             <Link to={painel} className="px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-900 hover:bg-emerald-50">
                                 Abrir meu painel
