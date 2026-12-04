@@ -9,18 +9,14 @@ import {
 } from 'react-icons/fi';
 import { FaFutbol, FaVolleyball, FaBasketball } from 'react-icons/fa6';
 
-/* ------------------------------------------------------------------ */
-/*  DADOS MOCKADOS                                                     */
-/* ------------------------------------------------------------------ */
+
 
 const tabs = ['Todas', 'Confirmadas', 'Na Fila de Espera', 'Concluídas'];
 
-// Ícone de cada modalidade (pelo campo "icone" da categoria no banco)
 const ICONES = { futebol: FaFutbol, futsal: FaFutbol, volei: FaVolleyball, 'beach-tennis': FaVolleyball, basquete: FaBasketball };
 
 const MESES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
 
-// Texto "Terça-feira, 20:00 – 21:30" a partir do evento
 function horario(evento) {
   const dia = formatarData(evento.dataHora, { weekday: 'long' });
   const fim = evento.fimEm || new Date(new Date(evento.dataHora).getTime() + evento.duracaoMin * 60000).toISOString();
@@ -35,9 +31,6 @@ function tempoParaComecar(iso) {
   return `Em ${Math.round(minutos / 1440)} dias`;
 }
 
-/* ------------------------------------------------------------------ */
-/*  COMPONENTE                                                         */
-/* ------------------------------------------------------------------ */
 
 export function MinhasAtividadesAtleta() {
   const [activeTab, setActiveTab] = useState('Todas');
@@ -51,12 +44,11 @@ export function MinhasAtividadesAtleta() {
   const [carregando, setCarregando] = useState(true);
   const [mensagem, setMensagem] = useState('');
 
-  const [versao, setVersao] = useState(0); // muda para recarregar os dados
-  const [avaliando, setAvaliando] = useState(null); // id do evento sendo avaliado
+  const [versao, setVersao] = useState(0);
+  const [avaliando, setAvaliando] = useState(null);
   const [nota, setNota] = useState('5');
   const [comentario, setComentario] = useState('');
 
-  // Busca na API as inscrições, filas e uma partida com vaga aberta
   useEffect(() => {
     async function carregar() {
       try {
@@ -70,7 +62,6 @@ export function MinhasAtividadesAtleta() {
         setProximas(ativas);
         setFilas(fila.data);
         setConcluidas(passadas.data);
-        // Sugere uma partida em que o atleta ainda não está inscrito
         const meus = ativas.map((i) => i.eventoId);
         setEventoComVaga(comVaga.data.find((e) => !meus.includes(e.id)) || null);
       } catch (err) {
@@ -117,7 +108,6 @@ export function MinhasAtividadesAtleta() {
     }
   }
 
-  // Monta os cartões no mesmo formato que a tela já usava
   const paraCartao = (evento, extra = {}) => ({
     id: evento.id,
     sport: evento.categoria?.nome,
@@ -173,7 +163,6 @@ export function MinhasAtividadesAtleta() {
   };
   const monthSummary = { label: 'Partidas Jogadas', value: concluidas.length };
 
-  // "Grupos": organizadores das partidas em que o atleta está inscrito
   const organizadores = [...new Set(proximas.map((i) => i.evento.organizador?.nome).filter(Boolean))];
   const groups = organizadores.map((nome) => ({
     name: `Partidas de ${nome}`,
@@ -182,9 +171,7 @@ export function MinhasAtividadesAtleta() {
 
   return (
     <div className="flex flex-col lg:flex-row gap-8">
-      {/* ===================== CONTEÚDO PRINCIPAL ===================== */}
       <div className="flex-1 min-w-0">
-        {/* Cabeçalho da página */}
         <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
           <div>
             <h1 className="text-3xl font-bold text-slate-900">
@@ -205,7 +192,6 @@ export function MinhasAtividadesAtleta() {
           </button>
         </div>
 
-        {/* Abas + modo de visualização */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div className="flex flex-wrap items-center gap-2">
             {tabs.map((tab) => (
@@ -240,7 +226,6 @@ export function MinhasAtividadesAtleta() {
         {carregando && <p className="mb-4 text-sm text-slate-500 animate-pulse">Carregando suas partidas...</p>}
         {!carregando && !upcomingMatch && <p className="mb-8 text-sm text-slate-500 bg-white border border-dashed border-slate-200 rounded-2xl p-6 text-center">Você não tem partidas agendadas.</p>}
 
-        {/* ============ PRÓXIMA PARTIDA IMEDIATA ============ */}
         {upcomingMatch && (<>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
@@ -254,7 +239,6 @@ export function MinhasAtividadesAtleta() {
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm mb-8">
-          {/* Badges + título */}
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 mb-3">
@@ -294,7 +278,6 @@ export function MinhasAtividadesAtleta() {
             </div>
           </div>
 
-          {/* Barra de progresso */}
           <div className="mt-5">
             <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
               <div
@@ -305,7 +288,6 @@ export function MinhasAtividadesAtleta() {
             <p className="mt-1.5 text-xs text-slate-500">{upcomingMatch.progressNote}</p>
           </div>
 
-          {/* Lembrar da partida */}
           <div className="mt-4 flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3">
             <span className="flex items-center gap-2 text-sm font-medium text-slate-700">
               <FiBell className="w-4 h-4 text-blue-600" />
@@ -327,7 +309,6 @@ export function MinhasAtividadesAtleta() {
             </button>
           </div>
 
-          {/* Rodapé do card: jogadores + organizador + valor */}
           <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-5">
             <div className="flex items-center gap-3">
               <div className="flex -space-x-2">
@@ -364,7 +345,6 @@ export function MinhasAtividadesAtleta() {
         </div>
         </>)}
 
-        {/* ============ OUTRAS PARTIDAS AGENDADAS ============ */}
         <div className="mb-4 flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
             <FiCalendar className="w-4 h-4 text-blue-600" />
@@ -484,10 +464,8 @@ export function MinhasAtividadesAtleta() {
         </div>
       </div>
 
-      {/* ===================== SIDEBAR DIREITA ===================== */}
       <aside className="w-full lg:w-80 shrink-0">
         <div className="sticky top-8 space-y-6">
-          {/* Indicadores semanais */}
           <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
             <div className="flex items-center justify-between mb-4">
               <h2 className="flex items-center gap-2 text-xs font-bold text-slate-900 uppercase tracking-wider">
@@ -538,7 +516,6 @@ export function MinhasAtividadesAtleta() {
             )}
           </div>
 
-          {/* Resumo do mês */}
           <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
             <div className="flex items-center justify-between mb-4">
               <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
@@ -555,7 +532,6 @@ export function MinhasAtividadesAtleta() {
             </div>
           </div>
 
-          {/* Grupos */}
           <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
             <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900 mb-4">
               <FiUsers className="w-4 h-4 text-blue-600" />
