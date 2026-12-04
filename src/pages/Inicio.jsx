@@ -17,6 +17,9 @@ const PASSOS = [
     { titulo: 'Jogue e avalie', texto: 'O organizador confirma sua presença na quadra e, depois do jogo, você avalia a partida.' },
 ];
 
+// Próximas partidas ativas, da mais perto para a mais longe, 6 de cada vez
+const FILTRO_PARTIDAS = { periodo: 'futuros', status: 'ATIVO', ordenar: 'data', limit: 6 };
+
 // Página inicial pública: vídeo de fundo, números e partidas reais vindos da API
 export default function Inicio() {
     const usuario = getToken() ? getUsuarioLogado() : null;
@@ -24,18 +27,40 @@ export default function Inicio() {
 
     const [resumo, setResumo] = useState(null);
     const [partidas, setPartidas] = useState([]);
+    const [totalPartidas, setTotalPartidas] = useState(0);
+    const [pagina, setPagina] = useState(1);
     const [modalidades, setModalidades] = useState([]);
     const [carregando, setCarregando] = useState(true);
+    const [carregandoMais, setCarregandoMais] = useState(false);
     const [erro, setErro] = useState('');
+    const [erroMais, setErroMais] = useState('');
 
     useEffect(() => {
         resumoEventos().then((resposta) => setResumo(resposta.data)).catch(() => setResumo(null));
         listarCategorias().then((resposta) => setModalidades(resposta.data.filter((m) => m.ativo !== false))).catch(() => setModalidades([]));
-        listarEventos({ periodo: 'futuros', status: 'ATIVO', ordenar: 'data', limit: 5 })
-            .then((resposta) => setPartidas(resposta.data))
+        listarEventos({ ...FILTRO_PARTIDAS, page: 1 })
+            .then((resposta) => {
+                setPartidas(resposta.data);
+                setTotalPartidas(resposta.total);
+            })
             .catch((err) => setErro(err.message))
             .finally(() => setCarregando(false));
     }, []);
+
+    // Mostra mais partidas sem precisar entrar na conta (a lista da API é pública)
+    function verMaisPartidas() {
+        setCarregandoMais(true);
+        setErroMais('');
+        listarEventos({ ...FILTRO_PARTIDAS, page: pagina + 1 })
+            .then((resposta) => {
+                // Junta sem repetir: se alguém criar uma partida no meio, a ordem das páginas anda
+                setPartidas((atuais) => [...atuais, ...resposta.data.filter((nova) => !atuais.some((p) => p.id === nova.id))]);
+                setTotalPartidas(resposta.total);
+                setPagina(pagina + 1);
+            })
+            .catch((err) => setErroMais(err.message))
+            .finally(() => setCarregandoMais(false));
+    }
 
     // Atleta logado vai para o detalhe da partida; quem não entrou vai para o login
     const linkPartida = (id) => (usuario?.papel === 'PARTICIPANTE' ? `/atleta/quadra?evento=${id}` : painel);
@@ -125,9 +150,13 @@ export default function Inicio() {
                 <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
                     <div>
                         <h2 className="font-display text-4xl sm:text-5xl font-bold text-slate-900 leading-none">Próximas partidas</h2>
-                        <p className="text-slate-500 mt-3">Direto da agenda. Entre na sua conta para se inscrever ou entrar na fila.</p>
+                        <p className="text-slate-500 mt-3">
+                            {totalPartidas > 0 && `${totalPartidas} ${totalPartidas === 1 ? 'partida marcada' : 'partidas marcadas'}. `}
+                            {usuario ? 'Clique numa partida para ver os detalhes.' : 'Entre na sua conta para se inscrever ou entrar na fila.'}
+                        </p>
                     </div>
-                    <Link to={painel} className="text-sm font-semibold text-[#056839] hover:underline">Ver todas as partidas</Link>
+                    {/* Sem login a lista abaixo já mostra tudo; logado, o painel tem os filtros */}
+                    {usuario && <Link to={painel} className="text-sm font-semibold text-[#056839] hover:underline">Ver no meu painel</Link>}
                 </div>
 
                 {carregando && <Carregando texto="Carregando partidas... se o servidor estiver acordando, pode levar até 1 minuto." />}
@@ -177,6 +206,20 @@ export default function Inicio() {
                         })}
                     </ul>
                 )}
+
+                {partidas.length > 0 && partidas.length < totalPartidas && (
+                    <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
+                        <button
+                            type="button"
+                            onClick={verMaisPartidas}
+                            disabled={carregandoMais}
+                            className="px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-60 disabled:cursor-wait text-sm font-semibold text-slate-800 cursor-pointer">
+                            {carregandoMais ? 'Carregando...' : 'Ver mais partidas'}
+                        </button>
+                        <p className="text-sm text-slate-500">Mostrando {partidas.length} de {totalPartidas}</p>
+                    </div>
+                )}
+                {erroMais && <div className="mt-4"><MensagemErro mensagem={erroMais} /></div>}
             </section>
 
             {/* COMO FUNCIONA */}
