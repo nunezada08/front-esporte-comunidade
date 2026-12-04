@@ -50,7 +50,8 @@ O login aceita **e-mail ou telefone** (com ou sem máscara).
 
 | Rota | Perfil | Descrição |
 |---|---|---|
-| `/` | Público | Login e criação de conta |
+| `/` | Público | Página inicial com vídeo de fundo (toca sozinho) e próximas partidas, sem login |
+| `/entrar` | Público | Login (e-mail ou telefone) e criação de conta (`/entrar?modo=criar`) |
 | `/atleta/atividades` | Atleta | Minhas atividades: partidas inscritas, fila de espera (com opção de sair), partidas concluídas e avaliação |
 | `/atleta/quadra` | Atleta | Detalhe da partida: vagas, regras, mapa e participantes |
 | `/atleta/espacos` | Atleta | Espaços e quadras: busca e reserva de horários |
@@ -63,6 +64,10 @@ O login aceita **e-mail ou telefone** (com ou sem máscara).
 | `/organizador/perfil` | Organizador | Perfil e foto |
 
 Em todas as telas o sino do cabeçalho mostra as **notificações** (inscrição confirmada, promoção da fila, evento cancelado) e permite marcar todas como lidas. Endereços inexistentes mostram uma página 404.
+
+**Modo claro e escuro:** botão lua/sol no cabeçalho, na página inicial e no login. Sem escolha salva, segue o tema do sistema; a escolha fica no `localStorage`. As cores escuras ficam num bloco único do `src/index.css` (classe `dark` no `<html>`).
+
+**Responsividade:** sem rolagem lateral de 360 a 1440 px; em tela de toque, botões e campos têm pelo menos 44 px.
 
 ## Estrutura
 
