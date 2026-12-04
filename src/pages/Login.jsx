@@ -18,7 +18,6 @@ export default function Login() {
     const [erro, setErro] = useState('');
     const [carregando, setCarregando] = useState(false);
 
-    // Quem já está logado vai direto para a sua tela inicial
     const usuarioLogado = getUsuarioLogado();
     if (getToken() && usuarioLogado) {
         return <Navigate to={rotaInicial(usuarioLogado)} replace />;
@@ -29,7 +28,6 @@ export default function Login() {
         setErro('');
         setCarregando(true);
         try {
-            // Valida no back-end (JWT) e redireciona de acordo com o tipo de usuário
             const usuario = abaAtiva === 'entrar'
                 ? await login(email, senha)
                 : await cadastrar({ nome, email, senha });
@@ -45,9 +43,7 @@ export default function Login() {
         <div className="min-h-screen flex flex-col justify-between bg-[#F6F9F8] text-slate-800 font-sans">
             <Header />
 
-            {/* CONTEÚDO PRINCIPAL */}
             <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-                {/* CARD DO FORMULÁRIO (Esquerda) */}
                 <div className="lg:col-span-5 bg-white p-8 md:p-10 rounded-3xl shadow-sm border border-slate-100">
                     <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
                         {abaAtiva === 'entrar' ? 'Bem-vindo de volta' : 'Crie sua conta'}
@@ -57,9 +53,7 @@ export default function Login() {
                         atletas com máxima precisão.
                     </p>
 
-                    {/* Formulário */}
                     <form onSubmit={handleLogin} className="mt-6 space-y-5">
-                        {/* Campo Nome (só no cadastro) */}
                         {abaAtiva === 'criar' && (
                             <div>
                                 <label className="block text-[11px] font-bold tracking-wider text-slate-600 uppercase mb-2">
@@ -77,7 +71,6 @@ export default function Login() {
                             </div>
                         )}
 
-                        {/* Campo E-mail */}
                         <div>
                             <label className="block text-[11px] font-bold tracking-wider text-slate-600 uppercase mb-2">
                                 {abaAtiva === 'entrar' ? 'E-mail ou telefone' : 'E-mail corporativo ou pessoal'}
@@ -95,7 +88,6 @@ export default function Login() {
                             </div>
                         </div>
 
-                        {/* Campo Senha */}
                         <div>
                             <div className="flex items-center justify-between mb-2">
                                 <label className="text-[11px] font-bold tracking-wider text-slate-600 uppercase">
@@ -128,7 +120,6 @@ export default function Login() {
 
                         {erro && <p className="text-sm text-red-600 bg-red-50 rounded-xl px-3 py-2">{erro}</p>}
 
-                        {/* Botão Submit */}
                         <button
                             type="submit"
                             disabled={carregando}
@@ -138,7 +129,6 @@ export default function Login() {
                         </button>
                     </form>
 
-                    {/* Rodapé do Card */}
                     <p className="text-xs text-slate-500 mt-6">
                         Ainda não tem conta no ArenaPulse?{' '}
                         <button
@@ -150,7 +140,6 @@ export default function Login() {
                     </p>
                 </div>
 
-                {/* BANNER / IMAGEM DA DIREITA */}
                 <div className="lg:col-span-7 relative h-[540px] rounded-3xl overflow-hidden bg-[#1E2D3D] shadow-md hidden lg:block">
                     <img
                         src="https://images.unsplash.com/photo-1518605368461-1ee7e33f28e7?q=80&w=1200&auto=format&fit=crop"
