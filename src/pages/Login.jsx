@@ -5,6 +5,7 @@ import { FaTableTennisPaddleBall } from 'react-icons/fa6';
 import { z } from 'zod';
 
 import VideoFundo from '../components/VideoFundo';
+import BotaoTema from '../components/BotaoTema';
 import { login, cadastrar, rotaInicial, getUsuarioLogado, sair } from '../services/authService';
 import { getToken } from '../services/api';
 
@@ -89,10 +90,13 @@ export default function Login() {
                     </span>
                     <span className="font-display text-2xl font-bold tracking-wide">ArenaPulse</span>
                 </Link>
-                <Link to="/" className="flex items-center gap-1.5 text-sm font-medium text-white/75 hover:text-white">
-                    <ArrowLeft size={16} />
-                    Página inicial
-                </Link>
+                <div className="flex items-center gap-2">
+                    <BotaoTema className="text-white hover:bg-white/10" />
+                    <Link to="/" className="flex items-center gap-1.5 text-sm font-medium text-white/75 hover:text-white">
+                        <ArrowLeft size={16} />
+                        Página inicial
+                    </Link>
+                </div>
             </header>
 
             <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-6 pt-4 pb-24 grid lg:grid-cols-2 gap-10 items-center">

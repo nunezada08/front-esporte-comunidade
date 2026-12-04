@@ -4,6 +4,7 @@ import { FaTableTennisPaddleBall } from 'react-icons/fa6';
 import { MapPin } from 'lucide-react';
 
 import VideoFundo from '../components/VideoFundo';
+import BotaoTema from '../components/BotaoTema';
 import Footer from '../components/Footer';
 import { Carregando, MensagemErro, Vazio } from '../components/ui/Estados';
 import { listarCategorias, listarEventos, resumoEventos } from '../services/esporteService';
@@ -88,6 +89,7 @@ export default function Inicio() {
                     </nav>
 
                     <div className="flex items-center gap-2">
+                        <BotaoTema className="text-white hover:bg-white/10" />
                         {usuario ? (
                             <Link to={painel} className="px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-900 hover:bg-emerald-50">
                                 Abrir meu painel
