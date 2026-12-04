@@ -201,8 +201,9 @@ export default function Inicio() {
                                 e confirme a presença de cada atleta na hora do jogo.
                             </p>
                         </div>
-                        <Link to={painel} className="shrink-0 self-start md:self-auto px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-800">
-                            Entrar como organizador
+                        {/* Organizador logado vai para o painel; atleta logado vai para /entrar, onde pode trocar de conta */}
+                        <Link to={usuario?.papel === 'ORGANIZADOR' ? painel : '/entrar'} className="shrink-0 self-start md:self-auto px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-800">
+                            {usuario?.papel === 'ORGANIZADOR' ? 'Abrir meu painel' : 'Entrar como organizador'}
                         </Link>
                     </div>
                 </div>
