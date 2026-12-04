@@ -1,5 +1,4 @@
 import { FiSearch, FiMapPin, FiStar, FiFilter, FiClock, FiAward } from 'react-icons/fi';
-// CORREÇÃO: Nomes atualizados para o Font Awesome 6 (fa6)
 import { FaFutbol, FaVolleyball, FaBasketball } from 'react-icons/fa6';
 import { useEffect, useState } from 'react';
 import { buscarAgenda, criarReserva, listarLocais } from '../../services/esporteService';
@@ -8,13 +7,10 @@ import { formatarData, formatarDinheiro, formatarHora } from '../../utils/format
 import { getUsuarioLogado } from '../../services/authService';
 import GerenciarLocais from '../../components/GerenciarLocais';
 
-// Ícone pelo tipo do local
 const ICONES = { Society: FaFutbol, Areia: FaVolleyball, Quadra: FaBasketball, 'Ginásio': FaBasketball };
 
-// Faixas de horário mostradas em cada quadra
 const FAIXAS = [8, 10, 12, 14, 16, 18, 20];
 
-// Chips de filtro: cada um mostra alguns tipos de local
 const filterChips = [
     { label: 'Todos os Ambientes', tipos: [] },
     { label: 'Quadras de Areia (Beach Tennis / Futevôlei)', tipos: ['Areia'] },
@@ -22,14 +18,12 @@ const filterChips = [
     { label: 'Quadras Cobertas (Basquete / Vôlei)', tipos: ['Quadra', 'Ginásio', 'Salão'] },
 ];
 
-// Data local no formato AAAA-MM-DD (somando dias a partir de hoje)
 function diaISO(somarDias) {
     const data = new Date();
     data.setDate(data.getDate() + somarDias);
     return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}-${String(data.getDate()).padStart(2, '0')}`;
 }
 
-// Monta os horários do dia marcando como ocupados os que batem com eventos/reservas
 function montarHorarios(data, ocupados) {
     return FAIXAS.map((hora) => {
         const inicio = new Date(`${data}T${String(hora).padStart(2, '0')}:00:00`);
@@ -55,12 +49,11 @@ export default function EspacosOrganizador() {
     const [selecionado, setSelecionado] = useState(null);
     const [verTudo, setVerTudo] = useState(false);
     const [mensagem, setMensagem] = useState('');
-    const [versao, setVersao] = useState(0); // muda para recarregar a agenda
+    const [versao, setVersao] = useState(0);
 
     const data = diaISO(dias);
     const organizador = getUsuarioLogado()?.papel === 'ORGANIZADOR';
 
-    // Locais ativos e as reservas do usuário
     useEffect(() => {
         async function carregar() {
             try {
@@ -77,7 +70,6 @@ export default function EspacosOrganizador() {
         carregar();
     }, [versao]);
 
-    // Agenda de cada local no dia escolhido
     useEffect(() => {
         if (locais.length === 0) return;
         async function carregarAgendas() {
@@ -108,7 +100,6 @@ export default function EspacosOrganizador() {
         }
     }
 
-    // Converte os locais da API para o formato de cartão que a tela já usava
     const tiposDoChip = filterChips.find((c) => c.label === chipAtivo).tipos;
     const texto = busca.toLowerCase();
     const courts = locais
@@ -139,9 +130,7 @@ export default function EspacosOrganizador() {
 
     return (
         <div className="flex flex-col lg:flex-row gap-8">
-            {/* Conteúdo Principal */}
             <div className="flex-1 min-w-0">
-                {/* Cabeçalho da Página */}
                 <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
                     <div>
                         <h1 className="text-3xl font-bold text-slate-900">
@@ -159,7 +148,6 @@ export default function EspacosOrganizador() {
                     </div>
                 </div>
 
-                {/* Barra de Filtros */}
                 <div className="flex flex-wrap items-center gap-3 mb-4">
                     <div className="flex-1 min-w-48 relative">
                         <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -192,7 +180,6 @@ export default function EspacosOrganizador() {
                     </button>
                 </div>
 
-                {/* Chips de Filtro */}
                 <div className="flex flex-wrap gap-2 mb-8">
                     {filterChips.map((chip) => (
                         <button
@@ -209,13 +196,11 @@ export default function EspacosOrganizador() {
                     ))}
                 </div>
 
-                {/* Só o organizador cadastra e edita locais; o atleta usa esta tela para reservar */}
                 {organizador && <GerenciarLocais onAlterado={() => setVersao((v) => v + 1)} />}
 
                 {mensagem && <p className="mb-4 text-sm font-medium text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-2">{mensagem}</p>}
                 {courts.length === 0 && <p className="text-sm text-slate-500 bg-white border border-dashed border-slate-200 rounded-2xl p-8 text-center">Nenhuma quadra encontrada.</p>}
 
-                {/* Lista de Quadras */}
                 <div className="space-y-6">
                     {courts.map((court) => {
                         const SportIcon = court.sportIcon;
@@ -223,7 +208,6 @@ export default function EspacosOrganizador() {
                             <div
                                 key={court.id}
                                 className="bg-white rounded-2xl border border-slate-100 overflow-hidden hover:shadow-md transition-all">
-                                {/* Imagem da Quadra */}
                                 <div className="relative h-56 bg-slate-200">
                                     {court.image ? (
                                         <img
@@ -255,7 +239,6 @@ export default function EspacosOrganizador() {
                                     </div>
                                 </div>
 
-                                {/* Informações */}
                                 <div className="p-6">
                                     <div className="flex items-start justify-between mb-3">
                                         <div>
@@ -278,7 +261,6 @@ export default function EspacosOrganizador() {
                                         </div>
                                     </div>
 
-                                    {/* Tags */}
                                     <div className="flex flex-wrap gap-2 mb-4">
                                         {court.tags.map((tag) => (
                                             <span
@@ -290,7 +272,6 @@ export default function EspacosOrganizador() {
                                         ))}
                                     </div>
 
-                                    {/* Horários */}
                                     <div className="mb-4">
                                         <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mb-2">
                                             <FiClock className="w-3.5 h-3.5" />
@@ -316,7 +297,6 @@ export default function EspacosOrganizador() {
                                         </div>
                                     </div>
 
-                                    {/* Botão Reservar */}
                                     <div className="flex items-center justify-between pt-4 border-t border-slate-100">
                                         <span className="text-xs text-slate-500">
                                             {selecionado?.localId === court.id
@@ -337,7 +317,6 @@ export default function EspacosOrganizador() {
                 </div>
             </div>
 
-            {/* Sidebar Direita - Onde você já jogou */}
             <aside className="w-full lg:w-80 shrink-0">
                 <div className="bg-white rounded-2xl border border-slate-100 p-6 sticky top-8">
                     <div className="flex items-center justify-between mb-4">
