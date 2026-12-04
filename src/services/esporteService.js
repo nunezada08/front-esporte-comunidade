@@ -3,6 +3,7 @@ import { request, montarQuery } from './api';
 // Eventos (partidas)
 export const listarEventos = (filtros) => request(`/eventos${montarQuery(filtros)}`);
 export const buscarEvento = (id) => request(`/eventos/${id}`);
+export const resumoEventos = () => request('/eventos/resumo');
 export const listarCategorias = () => request('/categorias?limit=100');
 
 // Locais (quadras)

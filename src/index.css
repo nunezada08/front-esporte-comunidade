@@ -1,1 +1,13 @@
 @import "tailwindcss";
+
+/* Fonte condensada dos títulos da página inicial e do login (estilo placar) */
+@theme {
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+
+/* Links "#partidas", "#como-funciona"... rolam suave, menos para quem pediu menos animação */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

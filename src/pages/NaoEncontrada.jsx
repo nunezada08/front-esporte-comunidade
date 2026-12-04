@@ -12,7 +12,7 @@ export default function NaoEncontrada() {
             <h1 className="text-2xl font-bold text-slate-900">Página não encontrada</h1>
             <p className="text-sm text-slate-500 max-w-sm">O endereço que você acessou não existe ou foi movido.</p>
             <Link to={destino} className="px-4 py-2 rounded-xl bg-[#056839] hover:bg-[#04522d] text-white text-sm font-semibold">
-                {usuario ? 'Voltar para o início' : 'Ir para o login'}
+                {usuario ? 'Voltar para o início' : 'Ir para a página inicial'}
             </Link>
         </main>
     );
