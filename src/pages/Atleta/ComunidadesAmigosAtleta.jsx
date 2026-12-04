@@ -21,7 +21,6 @@ export default function ComunidadesAmigosAtleta() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
 
-  // Comunidade = partidas abertas, organizadores e o histórico do atleta (tudo vem da API)
   useEffect(() => {
     async function carregar() {
       try {
@@ -44,13 +43,11 @@ export default function ComunidadesAmigosAtleta() {
     carregar();
   }, [usuario.id]);
 
-  // Filtro da busca e das modalidades
   const texto = busca.toLowerCase();
   const filtrados = eventos.filter((e) =>
     (!categoria || e.categoria?.nome === categoria) &&
     (!texto || `${e.titulo} ${e.categoria?.nome} ${e.organizador?.nome} ${e.local?.bairro}`.toLowerCase().includes(texto)));
 
-  // Um "grupo" por modalidade, com as partidas abertas dela
   const grupos = Object.values(filtrados.reduce((acc, e) => {
     const nome = e.categoria?.nome || 'Outros';
     acc[nome] = acc[nome] || { nome, descricao: e.categoria?.descricao, cor: e.categoria?.cor, eventos: [] };
@@ -76,7 +73,6 @@ export default function ComunidadesAmigosAtleta() {
       <main className="flex-1 p-4 md:p-8">
         <div className="max-w-7xl mx-auto space-y-8">
 
-          {/* Header Hero */}
           <div className="rounded-3xl bg-gradient-to-r from-emerald-900 via-emerald-800 to-emerald-600 p-6 md:p-8 text-white shadow-sm">
             <div className="flex items-center gap-2 text-xs font-semibold bg-white/10 w-fit px-3 py-1 rounded-full">
               <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
@@ -88,7 +84,6 @@ export default function ComunidadesAmigosAtleta() {
             </p>
           </div>
 
-          {/* Tabs */}
           <div className="flex flex-wrap border-b border-slate-200 gap-6">
             {abas.map((aba) => (
               <button
@@ -101,7 +96,6 @@ export default function ComunidadesAmigosAtleta() {
             ))}
           </div>
 
-          {/* Filtros */}
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
             <div className="flex items-center gap-2 flex-1 w-full relative">
               <Search className="absolute left-3 text-slate-400" size={18} />
@@ -124,13 +118,11 @@ export default function ComunidadesAmigosAtleta() {
             </div>
           </div>
 
-          {/* Grid de Conteúdo Principal */}
           <div className="grid grid-cols-1 xl:grid-cols-4 gap-8">
             <div className="xl:col-span-3 space-y-6">
               {carregando && <Carregando />}
               {erro && <MensagemErro mensagem={erro} />}
 
-              {/* Grupos por modalidade */}
               {!carregando && activeTab === 'grupos' && (
                 grupos.length === 0 ? <Vazio texto="Nenhuma partida encontrada com esses filtros." /> : (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -172,7 +164,6 @@ export default function ComunidadesAmigosAtleta() {
                 )
               )}
 
-              {/* Organizadores */}
               {!carregando && activeTab === 'organizadores' && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   {organizadoresFiltrados.map((org) => {
@@ -205,7 +196,6 @@ export default function ComunidadesAmigosAtleta() {
                 </div>
               )}
 
-              {/* Ranking: organizadores mais bem avaliados + histórico do atleta */}
               {!carregando && activeTab === 'ranking' && (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                   <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
@@ -238,7 +228,6 @@ export default function ComunidadesAmigosAtleta() {
               )}
             </div>
 
-            {/* Coluna Direita (Perfil) */}
             <div className="space-y-6">
               <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 text-center">
                 <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">Meu Perfil na Comunidade</p>
