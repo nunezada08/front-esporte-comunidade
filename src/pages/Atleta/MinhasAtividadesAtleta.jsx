@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { listarEventos, minhasFilas, minhasInscricoes, inscrever, sairDaFila, avaliarEvento } from '../../services/esporteService';
 import { formatarData, formatarDinheiro, formatarHora, iniciais, NIVEIS } from '../../utils/formatar';
+import MinhasReservas from '../../components/MinhasReservas';
 import {
   FiCalendar, FiClock, FiMapPin, FiUsers, FiCheck, FiCheckCircle,
   FiAlertTriangle, FiChevronDown, FiChevronRight, FiBell, FiTrendingUp,
@@ -560,6 +561,8 @@ export function MinhasAtividadesAtleta() {
               ))}
             </div>
           </div>
+
+          <MinhasReservas />
 
         </div>
       </aside>

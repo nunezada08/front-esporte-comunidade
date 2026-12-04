@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { Calendar, MapPin, Plus, Pencil, Trash2, Users, Clock, X, ImagePlus, Search, Ban } from 'lucide-react';
 import Botao from '../../components/ui/Botao';
 import Badge from '../../components/ui/Badge';
+import MinhasReservas from '../../components/MinhasReservas';
 import { Carregando, MensagemErro } from '../../components/ui/Estados';
 import {
     cancelarEvento, criarEvento, editarEvento, enviarImagem, excluirEvento, listarCategorias, listarLocais, meusEventos,
@@ -416,6 +417,8 @@ Motivo (opcional):`);
                     </form>
                 </div>
             )}
+
+            <MinhasReservas />
         </div>
     );
 }
