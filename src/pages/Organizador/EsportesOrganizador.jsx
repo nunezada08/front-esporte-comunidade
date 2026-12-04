@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import { listarEventos } from '../../services/esporteService';
 import GerenciarModalidades from '../../components/GerenciarModalidades';
 
-// Modalidades do banco que entram em cada card
 const GRUPOS = {
   futebol: ['Futebol', 'Futsal'],
   volei: ['Vôlei', 'Vôlei de Praia', 'Futevôlei'],
@@ -17,7 +16,6 @@ export default function EsportesOrganizador() {
   const navigate = useNavigate();
   const [eventos, setEventos] = useState([]);
 
-  // Partidas abertas (futuras) de todas as modalidades
   useEffect(() => {
     listarEventos({ periodo: 'futuros', status: 'ATIVO', limit: 100 })
       .then((resposta) => setEventos(resposta.data))
@@ -33,7 +31,6 @@ export default function EsportesOrganizador() {
 
   return (
     <main className="min-h-screen bg-[#f4f7fb] px-6 py-8 md:px-10 text-slate-800 font-sans">
-      {/* Cabeçalho da Seção */}
       <header className="mb-8">
         <span className="inline-block bg-indigo-100 text-blue-600 text-[11px] font-bold tracking-wider uppercase px-3 py-1 rounded-full mb-3">
           HUB DE MODALIDADES
@@ -46,10 +43,8 @@ export default function EsportesOrganizador() {
         </p>
       </header>
 
-      {/* Grid de Cards */}
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-        
-        {/* CARD 1: FUTEBOL */}
+
         <div onClick={abrirEspacos} className="group relative bg-white rounded-2xl border border-slate-200 overflow-hidden cursor-pointer min-h-[215px] flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/5 hover:border-slate-300">
           <div
             className="absolute inset-0 bg-cover bg-center opacity-15 transition-all duration-500 group-hover:scale-105 group-hover:opacity-20"
@@ -91,7 +86,6 @@ export default function EsportesOrganizador() {
           </div>
         </div>
 
-        {/* CARD 2: VÔLEI */}
         <div onClick={abrirEspacos} className="group relative bg-white rounded-2xl border border-slate-200 overflow-hidden cursor-pointer min-h-[215px] flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/5 hover:border-slate-300">
           <div
             className="absolute inset-0 bg-cover bg-center opacity-15 transition-all duration-500 group-hover:scale-105 group-hover:opacity-20"
@@ -132,7 +126,6 @@ export default function EsportesOrganizador() {
           </div>
         </div>
 
-        {/* CARD 3: BASQUETE */}
         <div onClick={abrirEspacos} className="group relative bg-white rounded-2xl border border-slate-200 overflow-hidden cursor-pointer min-h-[215px] flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/5 hover:border-slate-300">
           <div
             className="absolute inset-0 bg-cover bg-center opacity-15 transition-all duration-500 group-hover:scale-105 group-hover:opacity-20"
@@ -173,7 +166,6 @@ export default function EsportesOrganizador() {
           </div>
         </div>
 
-        {/* CARD 4: CORRIDA */}
         <div onClick={abrirEspacos} className="group relative bg-white rounded-2xl border border-slate-200 overflow-hidden cursor-pointer min-h-[215px] flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/5 hover:border-slate-300">
           <div
             className="absolute inset-0 bg-cover bg-center opacity-15 transition-all duration-500 group-hover:scale-105 group-hover:opacity-20"
@@ -214,7 +206,6 @@ export default function EsportesOrganizador() {
           </div>
         </div>
 
-        {/* CARD 5: BEACH TENNIS */}
         <div onClick={abrirEspacos} className="group relative bg-white rounded-2xl border border-slate-200 overflow-hidden cursor-pointer min-h-[215px] flex flex-col transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/5 hover:border-slate-300">
           <div
             className="absolute inset-0 bg-cover bg-center opacity-15 transition-all duration-500 group-hover:scale-105 group-hover:opacity-20"
@@ -257,7 +248,6 @@ export default function EsportesOrganizador() {
 
       </section>
 
-      {/* Banner de Dica do Organizador */}
       <section className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-wrap justify-between items-center gap-4">
         <div className="flex items-center gap-4">
           <div className="w-10 h-10 rounded-full bg-green-100 text-green-600 flex items-center justify-center shrink-0">
