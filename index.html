@@ -9,6 +9,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet" />
+    <!-- Aplica o tema antes de desenhar a página (evita piscar claro ao abrir no modo escuro) -->
+    <script>
+      try {
+        const tema = localStorage.getItem('tema');
+        if (tema === 'escuro' || (!tema && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+      } catch { /* sem localStorage: fica no claro */ }
+    </script>
   </head>
   <body>
     <div id="root"></div>
