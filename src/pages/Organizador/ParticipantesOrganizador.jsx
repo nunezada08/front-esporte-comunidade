@@ -9,7 +9,6 @@ import { Carregando, MensagemErro, Vazio } from '../../components/ui/Estados';
 import { cancelarInscricao, fazerCheckin, filaDoEvento, inscritosDoEvento, meusEventos } from '../../services/esporteService';
 import { formatarData, formatarHora } from '../../utils/formatar';
 
-// Posição usada enquanto o endereço do local não é encontrado no mapa
 const POSICAO_PADRAO = [-23.614, -46.707];
 
 const STATUS = {
@@ -31,9 +30,8 @@ export default function ParticipantesOrganizador() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
   const [mensagem, setMensagem] = useState('');
-  const [versao, setVersao] = useState(0); // muda para recarregar a lista
+  const [versao, setVersao] = useState(0); 
 
-  // 1) Eventos do organizador: começa pelo próximo evento ativo
   useEffect(() => {
     async function carregarEventos() {
       try {
@@ -52,7 +50,6 @@ export default function ParticipantesOrganizador() {
     carregarEventos();
   }, []);
 
-  // 2) Inscritos e lista de espera do evento escolhido
   useEffect(() => {
     if (!eventoId) return;
     async function carregarInscritos() {
@@ -72,7 +69,6 @@ export default function ParticipantesOrganizador() {
 
   const evento = eventos.find((e) => String(e.id) === eventoId);
 
-  // 3) Procura o endereço do local no OpenStreetMap para centralizar o mapa
   useEffect(() => {
     if (!evento?.local) return;
     const endereco = `${evento.local.endereco}, ${evento.local.cidade}`;
@@ -119,7 +115,6 @@ export default function ParticipantesOrganizador() {
       <main className="flex-1 p-4 md:p-8">
         <div className="max-w-7xl mx-auto space-y-6">
 
-          {/* Breadcrumb e escolha do evento */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div className="text-sm text-slate-500">
               Atividades &gt; <span className="text-slate-800 font-medium">{evento?.titulo || 'Participantes'}</span>
@@ -143,7 +138,6 @@ export default function ParticipantesOrganizador() {
 
           {evento && resumo && (
             <>
-              {/* Card Principal do Evento */}
               <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col lg:flex-row justify-between gap-6">
                 <div className="space-y-4 flex-1">
                   <div className="flex flex-wrap gap-2">
@@ -165,7 +159,6 @@ export default function ParticipantesOrganizador() {
                     <span className="flex items-center gap-1"><MapPin size={16} /> {evento.local?.nome} • {evento.local?.endereco}</span>
                   </div>
 
-                  {/* Barra de ocupação */}
                   <div>
                     <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
                       <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${Math.min(ocupacao, 100)}%` }} />
@@ -199,13 +192,10 @@ export default function ParticipantesOrganizador() {
 
               {mensagem && <p className="text-sm font-medium text-blue-700 bg-blue-50 border border-blue-100 rounded-xl px-4 py-2">{mensagem}</p>}
 
-              {/* Grid Principal */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-                {/* Coluna Esquerda: Lista */}
                 <div className="lg:col-span-2 space-y-4">
                   <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                    {/* Tabs */}
                     <div className="flex border-b border-slate-200 px-4 pt-4 gap-6">
                       <button
                         onClick={() => setActiveTab('confirmados')}
@@ -221,7 +211,6 @@ export default function ParticipantesOrganizador() {
                       </button>
                     </div>
 
-                    {/* Filtro */}
                     <div className="p-4 border-b border-slate-100">
                       <div className="relative">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
@@ -234,7 +223,6 @@ export default function ParticipantesOrganizador() {
                       </div>
                     </div>
 
-                    {/* Tabela de confirmados */}
                     {activeTab === 'confirmados' && (
                       confirmadosFiltrados.length === 0 ? <p className="p-6 text-sm text-slate-500">Nenhum participante inscrito.</p> : (
                         <div className="overflow-x-auto">
@@ -293,7 +281,6 @@ export default function ParticipantesOrganizador() {
                       )
                     )}
 
-                    {/* Lista de espera (aba) */}
                     {activeTab === 'espera' && (
                       filaFiltrada.length === 0 ? <p className="p-6 text-sm text-slate-500">Ninguém na lista de espera.</p> : (
                         <ul className="divide-y divide-slate-100">
@@ -318,10 +305,8 @@ export default function ParticipantesOrganizador() {
                   </div>
                 </div>
 
-                {/* Coluna Direita: Lista de Espera e Mapa */}
                 <div className="space-y-6">
 
-                  {/* Lista de Espera Card */}
                   <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
                     <div className="flex items-center justify-between mb-4">
                       <h3 className="font-bold text-slate-800">Lista de Espera</h3>
@@ -349,7 +334,6 @@ export default function ParticipantesOrganizador() {
                     </div>
                   </div>
 
-                  {/* Mapa Card */}
                   <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 overflow-hidden">
                     <div className="flex justify-between items-center mb-4">
                       <h3 className="font-bold text-slate-800">Local da Partida</h3>
