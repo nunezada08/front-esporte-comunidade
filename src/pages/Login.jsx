@@ -8,6 +8,7 @@ import VideoFundo from '../components/VideoFundo';
 import { login, cadastrar, rotaInicial, getUsuarioLogado } from '../services/authService';
 import { getToken } from '../services/api';
 
+// Mesmas regras do back-end (registerSchema), para avisar antes de enviar
 const esquemaCadastro = z.object({
     nome: z.string().trim().min(3, 'O nome precisa ter pelo menos 3 letras'),
     email: z.string().trim().email('Informe um e-mail válido'),
@@ -34,6 +35,7 @@ export default function Login() {
     const [erro, setErro] = useState('');
     const [carregando, setCarregando] = useState(false);
 
+    // Quem já está logado vai direto para a sua tela inicial
     const usuarioLogado = getUsuarioLogado();
     if (getToken() && usuarioLogado) {
         return <Navigate to={rotaInicial(usuarioLogado)} replace />;
@@ -60,9 +62,7 @@ export default function Login() {
 
         setCarregando(true);
         try {
-            const usuario = abaAtiva === 'entrar'
-                ? await login(email, senha)
-                : await cadastrar({ nome, email, senha })
+            // Valida no back-end (JWT) e redireciona de acordo com o tipo de usuário
             const usuario = criando ? await cadastrar(dadosCadastro) : await login(email, senha);
             navigate(rotaInicial(usuario));
         } catch (err) {
@@ -92,6 +92,7 @@ export default function Login() {
             </header>
 
             <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-6 pt-4 pb-24 grid lg:grid-cols-2 gap-10 items-center">
+                {/* Frase da esquerda (só em telas grandes) */}
                 <div className="hidden lg:block">
                     <p className="font-display font-extrabold uppercase leading-[0.9] tracking-tight text-7xl max-w-[10ch]">
                         {criando ? 'Seu time te espera' : 'De volta para a quadra'}
@@ -103,7 +104,9 @@ export default function Login() {
                     </p>
                 </div>
 
+                {/* CARD DE VIDRO */}
                 <div className="w-full max-w-md justify-self-center lg:justify-self-end rounded-3xl border border-white/15 bg-[#081A33]/60 backdrop-blur-xl p-6 sm:p-9 shadow-2xl shadow-black/30">
+                    {/* Entrar / Criar conta */}
                     <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-white/10 text-sm font-semibold">
                         {[['entrar', 'Entrar'], ['criar', 'Criar conta']].map(([aba, texto]) => (
                             <button
@@ -124,8 +127,9 @@ export default function Login() {
                         {criando ? 'Leva menos de um minuto. A conta criada aqui é de atleta.' : 'Entre com seu e-mail ou telefone.'}
                     </p>
 
-                    <form onSubmit={handleLogin} className="mt-6 space-y-5">
-                        {abaAtiva === 'criar' && (
+                    <form onSubmit={handleLogin} className="mt-6 space-y-4" noValidate={criando}>
+                        {/* Nome (só no cadastro) */}
+                        {criando && (
                             <div>
                                 <label htmlFor="nome" className={classeRotulo}>Nome completo</label>
                                 <div className="relative flex items-center">
@@ -135,6 +139,7 @@ export default function Login() {
                             </div>
                         )}
 
+                        {/* E-mail (ou telefone, no login) */}
                         <div>
                             <label htmlFor="email" className={classeRotulo}>{criando ? 'E-mail' : 'E-mail ou telefone'}</label>
                             <div className="relative flex items-center">
@@ -152,16 +157,14 @@ export default function Login() {
                             </div>
                         </div>
 
-                        <div>
-                            <div className="flex items-center justify-between mb-2">
-                                <label className="text-[11px] font-bold tracking-wider text-slate-600 uppercase">
-                                    Senha de acesso
-                                </label>
-                                <a
-                                    href="#recuperar"
-                                    className="text-xs font-semibold text-blue-600 hover:underline">
-                                    Esqueceu a senha?
-                                </a>
+                        {/* Telefone (opcional, só no cadastro: permite entrar pelo telefone depois) */}
+                        {criando && (
+                            <div>
+                                <label htmlFor="telefone" className={classeRotulo}>Telefone <span className="text-white/50 font-normal">(opcional)</span></label>
+                                <div className="relative flex items-center">
+                                    <Phone size={17} className="absolute left-3.5 text-slate-500" />
+                                    <input id="telefone" type="tel" autoComplete="tel" value={telefone} onChange={(e) => setTelefone(e.target.value)} placeholder="(11) 99999-0001" className={classeCampo} />
+                                </div>
                             </div>
                         )}
 
@@ -202,24 +205,12 @@ export default function Login() {
                         </button>
                     </form>
 
-                    <p className="text-xs text-slate-500 mt-6">
-                        Ainda não tem conta no ArenaPulse?{' '}
-                        <button
-                            type="button"
-                            onClick={() => setAbaAtiva(abaAtiva === 'entrar' ? 'criar' : 'entrar')}
-                            className="text-[#056839] font-semibold hover:underline cursor-pointer">
-                            {abaAtiva === 'entrar' ? 'Cadastre-se' : 'Fazer login'}
+                    <p className="text-sm text-white/70 mt-6">
+                        {criando ? 'Já tem conta?' : 'Ainda não tem conta no ArenaPulse?'}{' '}
+                        <button type="button" onClick={() => trocarAba(criando ? 'entrar' : 'criar')} className="text-emerald-300 font-semibold hover:underline cursor-pointer">
+                            {criando ? 'Entrar' : 'Cadastre-se'}
                         </button>
                     </p>
-                </div>
-
-                <div className="lg:col-span-7 relative h-[540px] rounded-3xl overflow-hidden bg-[#1E2D3D] shadow-md hidden lg:block">
-                    <img
-                        src="https://images.unsplash.com/photo-1518605368461-1ee7e33f28e7?q=80&w=1200&auto=format&fit=crop"
-                        alt="Partida noturna na arena"
-                        className="w-full h-full object-cover opacity-25 mix-blend-luminosity"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#162231]/90 via-[#1E2D3D]/60 to-transparent" />
                 </div>
             </main>
         </div>

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { getUsuarioLogado, rotaInicial } from '../services/authService';
 
+// Página 404: endereço que não existe
 export default function NaoEncontrada() {
     const usuario = getUsuarioLogado();
     const destino = usuario ? rotaInicial(usuario) : '/';
