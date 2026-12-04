@@ -34,7 +34,7 @@ export async function request(caminho, opcoes = {}) {
         if (resposta.status === 401 && token && caminho !== '/auth/password') {
             localStorage.removeItem('token');
             localStorage.removeItem('usuario');
-            if (window.location.pathname !== '/') window.location.assign('/');
+            if (window.location.pathname !== '/entrar') window.location.assign('/entrar');
         }
         // Erros de validação trazem o motivo em "detalhes" (ex.: "Telefone inválido")
         const detalhe = dados?.detalhes?.[0]?.message;
