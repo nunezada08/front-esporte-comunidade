@@ -123,7 +123,7 @@ export default function ParticipantesOrganizador() {
               value={eventoId}
               onChange={(e) => { setEventoId(e.target.value); setMensagem(''); }}
               aria-label="Escolher evento"
-              className="bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+              className="w-full sm:w-auto max-w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
               {eventos.map((e) => (
                 <option key={e.id} value={e.id}>
                   {formatarData(e.dataHora, { day: '2-digit', month: '2-digit' })} • {e.titulo} {e.status !== 'ATIVO' ? `(${e.status.toLowerCase()})` : ''}

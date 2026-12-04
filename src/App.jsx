@@ -4,8 +4,8 @@ import Layout from './components/Layout';
 import RotaProtegida from './components/RotaProtegida';
 import { Carregando } from './components/ui/Estados';
 
-// Página inicial / Login (carrega junto, é a primeira tela)
-import Login from './pages/Login';
+// Página inicial com vídeo (carrega junto, é a primeira tela)
+import Inicio from './pages/Inicio';
 
 // Tela mostrada se uma página não conseguir ser baixada (sem internet, por exemplo)
 function FalhaAoCarregar() {
@@ -46,6 +46,7 @@ const EventosOrganizador = carregar(() => import('./pages/Organizador/EventosOrg
 const ParticipantesOrganizador = carregar(() => import('./pages/Organizador/ParticipantesOrganizador'));
 const PerfilOrganizador = carregar(() => import('./pages/Organizador/PerfilOrganizador'));
 
+const Login = carregar(() => import('./pages/Login'));
 const NaoEncontrada = carregar(() => import('./pages/NaoEncontrada'));
 
 function App() {
@@ -53,8 +54,9 @@ function App() {
         <BrowserRouter>
             <Suspense fallback={<Carregando texto="Carregando página..." />}>
                 <Routes>
-                    {/* Rota Principal (Login) */}
-                    <Route path="/" element={<Login />} />
+                    {/* Página inicial pública e Login / Criar conta */}
+                    <Route path="/" element={<Inicio />} />
+                    <Route path="/entrar" element={<Login />} />
 
                     {/* Rotas do Atleta (só entra quem fez login como atleta) */}
                     <Route path="/atleta/comunidades" element={<RotaProtegida papel="PARTICIPANTE"><ComunidadesAmigosAtleta /></RotaProtegida>} />

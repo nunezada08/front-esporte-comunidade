@@ -1,11 +1,33 @@
-import { FaVolleyball, FaInstagram} from 'react-icons/fa6';
-import { FiMail, FiMapPin } from 'react-icons/fi';
+import { Link } from 'react-router-dom';
+import { FaVolleyball } from 'react-icons/fa6';
+import { FiMapPin } from 'react-icons/fi';
+import { getUsuarioLogado } from '../services/authService';
+
+// Atalhos do rodapé de cada tipo de usuário (quem não entrou não vê atalhos)
+const LINKS = {
+    PARTICIPANTE: [
+        { para: '/atleta/atividades', texto: 'Minhas Atividades' },
+        { para: '/atleta/espacos', texto: 'Reservar Quadra' },
+        { para: '/atleta/comunidades', texto: 'Comunidade' },
+        { para: '/atleta/perfil', texto: 'Meu Perfil' },
+    ],
+    ORGANIZADOR: [
+        { para: '/organizador/eventos', texto: 'Meus Eventos' },
+        { para: '/organizador/espacos', texto: 'Espaços' },
+        { para: '/organizador/participantes', texto: 'Participantes' },
+        { para: '/organizador/perfil', texto: 'Meu Perfil' },
+    ],
+};
 
 export default function Footer() {
+    const usuario = getUsuarioLogado();
+    const links = LINKS[usuario?.papel] || [];
+    const subtitulo = usuario?.papel === 'ORGANIZADOR' ? 'PORTAL ORGANIZADOR' : usuario ? 'PORTAL ATLETA' : 'ESPORTE E COMUNIDADE';
+
     return (
         <footer className="w-full bg-white border-t border-slate-100 px-6 py-8 mt-auto">
             <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-                {/* Esquerda: Marca e Descrição */}
+                {/* Esquerda: Marca */}
                 <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-900">
                         <FaVolleyball className="w-4 h-4" />
@@ -15,59 +37,33 @@ export default function Footer() {
                             ArenaPulse
                         </span>
                         <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">
-                            PORTAL ATLETA
+                            {subtitulo}
                         </span>
                     </div>
                 </div>
 
-                {/* Centro: Links Rápidos */}
-                <nav className="flex flex-wrap items-center justify-center gap-5 text-sm font-medium text-slate-500">
-                    <a href="#" className="hover:text-emerald-600 transition-colors">
-                        Minhas Partidas
-                    </a>
-                    <a href="#" className="hover:text-emerald-600 transition-colors">
-                        Reservar Quadra
-                    </a>
-                    <a href="#" className="hover:text-emerald-600 transition-colors">
-                        Planos & Mensalidades
-                    </a>
-                    <a href="#" className="hover:text-emerald-600 transition-colors">
-                        Suporte
-                    </a>
-                </nav>
+                {/* Centro: Links Rápidos (levam para as telas de verdade) */}
+                {links.length > 0 && (
+                    <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm font-medium text-slate-500">
+                        {links.map((link) => (
+                            <Link key={link.para} to={link.para} className="hover:text-emerald-600 transition-colors">
+                                {link.texto}
+                            </Link>
+                        ))}
+                    </nav>
+                )}
 
-                {/* Direita: Contato e Redes Sociais */}
-                <div className="flex items-center gap-3">
-                    <a
-                        href="#"
-                        aria-label="Instagram"
-                        className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-emerald-500/15 text-slate-600 hover:text-emerald-600 flex items-center justify-center transition-colors">
-                        <FaInstagram className="w-4 h-4" />
-                    </a>
-                    <a
-                        href="#"
-                        aria-label="E-mail"
-                        className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-emerald-500/15 text-slate-600 hover:text-emerald-600 flex items-center justify-center transition-colors">
-                        <FiMail className="w-3 h-3" />
-                    </a>
-                </div>
+                {/* Direita: Cidade */}
+                <span className="flex items-center gap-1.5 text-sm text-slate-500">
+                    <FiMapPin className="w-4 h-4 text-emerald-600" />
+                    Valinhos, SP
+                </span>
             </div>
 
-            {/* Linha Inferior: Copyright e Localização */}
-            <div className="max-w-6xl mx-auto mt-6 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+            {/* Linha Inferior: Copyright e projeto */}
+            <div className="max-w-6xl mx-auto mt-6 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400 text-center">
                 <p>© {new Date().getFullYear()} ArenaPulse. Todos os direitos reservados.</p>
-                <div className="flex items-center gap-4">
-                    <span className="flex items-center gap-1">
-                        <FiMapPin className="w-3 h-3 text-emerald-600" />
-                        Complexo Esportivo ArenaPulse
-                    </span>
-                    <a href="#" className="hover:text-slate-600 transition-colors">
-                        Termos de Uso
-                    </a>
-                    <a href="#" className="hover:text-slate-600 transition-colors">
-                        Privacidade
-                    </a>
-                </div>
+                <p>Projeto do Desafio Tech 2026, SENAI Valinhos</p>
             </div>
         </footer>
     );
