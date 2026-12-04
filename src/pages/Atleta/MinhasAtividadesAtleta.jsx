@@ -299,7 +299,8 @@ export function MinhasAtividadesAtleta() {
               className={`relative h-6 w-11 rounded-full transition-colors ${
                 reminderOn ? 'bg-emerald-500' : 'bg-slate-300'
               }`}
-              aria-pressed={reminderOn}
+              role="switch"
+              aria-checked={reminderOn}
             >
               <span
                 className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
@@ -365,7 +366,7 @@ export function MinhasAtividadesAtleta() {
                     : 'border-slate-200'
                 }`}
               >
-                <div className="flex items-start justify-between gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2 mb-2">
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold">
@@ -397,7 +398,7 @@ export function MinhasAtividadesAtleta() {
                     </div>
                   </div>
 
-                  <div className="shrink-0 text-right">
+                  <div className="shrink-0 flex flex-wrap items-center gap-2 sm:block sm:text-right">
                     <button
                       type="button"
                       onClick={() => navigate(`/atleta/quadra?evento=${match.id}`)}
@@ -407,7 +408,7 @@ export function MinhasAtividadesAtleta() {
                       <FiChevronRight className="w-3.5 h-3.5" />
                     </button>
                     <span
-                      className={`mt-2 inline-block px-2.5 py-1 rounded-full border text-[11px] font-semibold ${match.badgeColor}`}
+                      className={`sm:mt-2 inline-block px-2.5 py-1 rounded-full border text-[11px] font-semibold ${match.badgeColor}`}
                     >
                       {match.badge}
                     </span>

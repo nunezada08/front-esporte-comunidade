@@ -75,7 +75,7 @@ export default function Inicio() {
                 <div className="absolute inset-0 bg-gradient-to-t from-[#081A33]/80 via-transparent to-[#081A33]/50" />
 
                 <header className="relative z-10 max-w-6xl w-full mx-auto px-6 py-5 flex items-center justify-between gap-4">
-                    <Link to="/" className="flex items-center gap-2.5">
+                    <Link to="/" className="flex items-center gap-2.5 min-h-11">
                         <span className="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-900">
                             <FaTableTennisPaddleBall className="w-5 h-5" />
                         </span>
@@ -83,21 +83,21 @@ export default function Inicio() {
                     </Link>
 
                     <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-white/75">
-                        <a href="#partidas" className="hover:text-white">Partidas</a>
-                        <a href="#como-funciona" className="hover:text-white">Como funciona</a>
-                        <a href="#modalidades" className="hover:text-white">Modalidades</a>
+                        <a href="#partidas" className="py-3 hover:text-white">Partidas</a>
+                        <a href="#como-funciona" className="py-3 hover:text-white">Como funciona</a>
+                        <a href="#modalidades" className="py-3 hover:text-white">Modalidades</a>
                     </nav>
 
                     <div className="flex items-center gap-2">
                         <BotaoTema className="text-white hover:bg-white/10" />
                         {usuario ? (
-                            <Link to={painel} className="px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-900 hover:bg-emerald-50">
+                            <Link to={painel} className="inline-flex items-center min-h-11 px-4 rounded-xl text-sm font-semibold bg-white text-slate-900 hover:bg-emerald-50">
                                 Abrir meu painel
                             </Link>
                         ) : (
                             <>
-                                <Link to="/entrar" className="px-4 py-2 rounded-xl text-sm font-semibold hover:bg-white/10">Entrar</Link>
-                                <Link to="/entrar?modo=criar" className="hidden sm:inline-flex px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-900 hover:bg-emerald-50">
+                                <Link to="/entrar" className="inline-flex items-center min-h-11 px-4 rounded-xl text-sm font-semibold hover:bg-white/10">Entrar</Link>
+                                <Link to="/entrar?modo=criar" className="hidden sm:inline-flex items-center min-h-11 px-4 rounded-xl text-sm font-semibold bg-white text-slate-900 hover:bg-emerald-50">
                                     Criar conta
                                 </Link>
                             </>

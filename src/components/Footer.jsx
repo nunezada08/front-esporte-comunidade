@@ -46,7 +46,7 @@ export default function Footer() {
                 {links.length > 0 && (
                     <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm font-medium text-slate-500">
                         {links.map((link) => (
-                            <Link key={link.para} to={link.para} className="hover:text-emerald-600 transition-colors">
+                            <Link key={link.para} to={link.para} className="inline-flex items-center min-h-11 hover:text-emerald-600 transition-colors">
                                 {link.texto}
                             </Link>
                         ))}
