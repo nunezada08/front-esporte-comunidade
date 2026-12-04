@@ -8,6 +8,19 @@
   --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
 }
 
+/* Em tela de toque, botões e campos têm pelo menos 44px para o dedo acertar */
+@media (pointer: coarse) {
+  button:not([role="switch"]),
+  select,
+  input:not([type="checkbox"], [type="radio"], [type="range"]) {
+    min-height: 44px;
+  }
+
+  button:not([role="switch"]) {
+    min-width: 44px;
+  }
+}
+
 /* Links "#partidas", "#como-funciona"... rolam suave, menos para quem pediu menos animação */
 @media (prefers-reduced-motion: no-preference) {
   html {
