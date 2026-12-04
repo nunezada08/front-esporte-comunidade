@@ -39,7 +39,7 @@ export default function EsportesOrganizador() {
           Esportes
         </h1>
         <p className="text-sm text-slate-500 max-w-xl leading-relaxed">
-          Selecione uma modalidade para filtrar e visualizar os espaços, quadras e centros esportivos disponíveis em tempo real.
+          Veja as partidas abertas de cada modalidade, cadastre novas modalidades e abra os espaços e quadras disponíveis.
         </p>
       </header>
 
@@ -265,7 +265,7 @@ export default function EsportesOrganizador() {
               <strong className="font-semibold text-slate-700">
                 Espaços & Quadras
               </strong>{' '}
-              é aberta automaticamente já filtrada pelo esporte escolhido.
+              é aberta, com todas as quadras cadastradas.
             </p>
           </div>
         </div>
