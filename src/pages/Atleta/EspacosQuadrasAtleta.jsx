@@ -1,9 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-    CalendarCheck, CalendarDays, CheckCircle2, ChevronDown, Hourglass, MapPin,
-    Search, Ticket, User, UserPlus, X,
-} from 'lucide-react';
+import {  CalendarCheck, CalendarDays, CheckCircle2, ChevronDown, Hourglass, MapPin, Search, Ticket, User, UserPlus, X,} from 'lucide-react';
 import {
     FaBasketball, FaFutbol, FaPersonBiking, FaPersonRunning, FaPersonSwimming,
     FaTableTennisPaddleBall, FaTrophy, FaVolleyball,
@@ -16,7 +13,7 @@ import {
 } from '../../services/esporteService';
 import { formatarHora } from '../../utils/formatar';
 
-// Ícone de cada modalidade (campo "icone" da categoria no banco)
+
 const ICONES = {
     futebol: FaFutbol,
     futsal: FaFutbol,
@@ -38,7 +35,7 @@ const MAX_POR_PAGINA = 96;
 
 const maiuscula = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1);
 
-// "Ter, 13 Mai • 19:30"
+
 function rotuloData(iso) {
     const data = new Date(iso);
     const dia = data.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
@@ -52,7 +49,7 @@ const hojeISO = () => {
     return agora.toISOString().slice(0, 10);
 };
 
-// Foto da partida: a da partida, senão a do local, senão a da modalidade, senão um degradê com a cor da modalidade
+
 function FotoPartida({ evento }) {
     const [falhou, setFalhou] = useState(false);
     const src = evento.imagemUrl || evento.local?.fotoUrl || evento.categoria?.imagemUrl;
@@ -88,7 +85,7 @@ function CartaoSkeleton() {
 }
 
 export default function EspacosQuadrasAtleta() {
-    // Filtros
+
     const [busca, setBusca] = useState('');
     const [buscaAplicada, setBuscaAplicada] = useState('');
     const [bairro, setBairro] = useState('');
@@ -97,17 +94,17 @@ export default function EspacosQuadrasAtleta() {
     const [categoriaId, setCategoriaId] = useState('');
     const [pagina, setPagina] = useState(1);
 
-    // Dados vindos do banco (API)
+  
     const [resumo, setResumo] = useState(null);
     const [modalidades, setModalidades] = useState([]);
     const [bairros, setBairros] = useState([]);
-    // Resultado da última busca; "chave" diz a quais filtros ele pertence
+
     const [resultado, setResultado] = useState({ chave: null, eventos: [], total: 0, minhas: { confirmadas: {}, fila: {} }, erro: '' });
     const [versao, setVersao] = useState(0);
     const [agindo, setAgindo] = useState(null);
-    const [aviso, setAviso] = useState(null); // { titulo, texto, tipo }
+    const [aviso, setAviso] = useState(null); 
 
-    // Espera o atleta parar de digitar antes de buscar
+
     useEffect(() => {
         const t = setTimeout(() => {
             setBuscaAplicada(busca.trim());
@@ -116,7 +113,6 @@ export default function EspacosQuadrasAtleta() {
         return () => clearTimeout(t);
     }, [busca]);
 
-    // Dados que não dependem dos filtros
     useEffect(() => {
         resumoEventos().then((r) => setResumo(r.data)).catch(() => setResumo(null));
         listarCategorias().then((r) => setModalidades(r.data.filter((m) => m.ativo !== false))).catch(() => setModalidades([]));
@@ -156,10 +152,10 @@ export default function EspacosQuadrasAtleta() {
                 if (!cancelado) setResultado({ chave, eventos: [], total: 0, minhas: { confirmadas: {}, fila: {} }, erro: err.message });
             });
         return () => { cancelado = true; };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        
     }, [chave, versao]);
 
-    // Mensagem que some sozinha
+
     useEffect(() => {
         if (!aviso) return undefined;
         const t = setTimeout(() => setAviso(null), 5000);
@@ -224,7 +220,6 @@ export default function EspacosQuadrasAtleta() {
     return (
         <>
             <div className="w-full max-w-6xl">
-                    {/* Título + números do dia (vindos do banco) */}
                     <div className="flex flex-wrap items-end justify-between gap-5">
                         <div className="min-w-0">
                             <span className="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-[11px] font-semibold">Agenda esportiva</span>
@@ -313,7 +308,7 @@ export default function EspacosQuadrasAtleta() {
                         </div>
                     </section>
 
-                    {/* Lista */}
+
                     <section className="mt-6" aria-label="Atividades">
                         {erro && <MensagemErro mensagem={erro} />}
 
