@@ -36,6 +36,7 @@ const carregar = (importar) => lazy(() => importar()
 
 const ComunidadesAmigosAtleta = carregar(() => import('./pages/Atleta/ComunidadesAmigosAtleta'));
 const EspacosQuadrasAtleta = carregar(() => import('./pages/Atleta/EspacosQuadrasAtleta'));
+const ExplorarAtividadesAtleta = carregar(() => import('./pages/Atleta/ExplorarAtividadesAtleta'));
 const InformacoesQuadraAtleta = carregar(() => import('./pages/Atleta/InformacoesQuadraAtleta'));
 const MinhasAtividadesAtleta = carregar(() => import('./pages/Atleta/MinhasAtividadesAtleta'));
 const PerfilAtleta = carregar(() => import('./pages/Atleta/PerfilAtleta'));
@@ -61,6 +62,7 @@ function App() {
                     {/* Rotas do Atleta (só entra quem fez login como atleta) */}
                     <Route path="/atleta/comunidades" element={<RotaProtegida papel="PARTICIPANTE"><ComunidadesAmigosAtleta /></RotaProtegida>} />
                     <Route path="/atleta/espacos" element={<RotaProtegida papel="PARTICIPANTE"><Layout><EspacosQuadrasAtleta /></Layout></RotaProtegida>} />
+                    <Route path="/atleta/explorar" element={<RotaProtegida papel="PARTICIPANTE"><Layout><ExplorarAtividadesAtleta /></Layout></RotaProtegida>} />
                     <Route path="/atleta/quadra" element={<RotaProtegida papel="PARTICIPANTE"><InformacoesQuadraAtleta /></RotaProtegida>} />
                     <Route path="/atleta/atividades" element={<RotaProtegida papel="PARTICIPANTE"><Layout><MinhasAtividadesAtleta /></Layout></RotaProtegida>} />
                     <Route path="/atleta/perfil" element={<RotaProtegida papel="PARTICIPANTE"><Layout><PerfilAtleta /></Layout></RotaProtegida>} />
