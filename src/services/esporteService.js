@@ -10,6 +10,8 @@ export const listarCategorias = () => request('/categorias?limit=100');
 export const listarLocais = (filtros) => request(`/locais${montarQuery(filtros)}`);
 export const buscarAgenda = (localId, data) => request(`/locais/${localId}/agenda?data=${data}`);
 export const criarReserva = (dados) => request('/reservas', { method: 'POST', body: dados });
+export const minhasReservas = () => request('/reservas/minhas?periodo=proximas');
+export const cancelarReserva = (id) => request(`/reservas/${id}/cancelar`, { method: 'PATCH' });
 
 // Inscrições do atleta
 export const minhasInscricoes = (filtros) => request(`/inscricoes/minhas${montarQuery({ limit: 100, ...filtros })}`);
