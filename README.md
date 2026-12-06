@@ -82,4 +82,4 @@ docs/manual/    manual do usuário com capturas de tela
 
 ## Equipe
 
-Thales, Vitor Boehm, Vitor Nunes, Lucas Tavares, Henrico e Kaike.
+Projeto da **equipe Pugiles** (turma 2TDS2, professor Eduardo Cesar Correia): Thales, Vitor Boehm, Vitor Nunes, Lucas Tavares, Henrico e Kaike.
