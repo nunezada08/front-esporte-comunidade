@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { listarEventos, minhasFilas, minhasInscricoes, inscrever, sairDaFila, avaliarEvento } from '../../services/esporteService';
 import { formatarData, formatarDinheiro, formatarHora, iniciais, NIVEIS } from '../../utils/formatar';
+import MinhasReservas from '../../components/MinhasReservas';
 import {
   FiCalendar, FiClock, FiMapPin, FiUsers, FiCheck, FiCheckCircle,
   FiAlertTriangle, FiChevronRight, FiTrendingUp,
@@ -344,7 +345,7 @@ export function MinhasAtividadesAtleta() {
                     : 'border-slate-200'
                 }`}
               >
-                <div className="flex items-start justify-between gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2 mb-2">
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold">
@@ -376,7 +377,7 @@ export function MinhasAtividadesAtleta() {
                     </div>
                   </div>
 
-                  <div className="shrink-0 text-right">
+                  <div className="shrink-0 flex flex-wrap items-center gap-2 sm:block sm:text-right">
                     <button
                       type="button"
                       onClick={() => navigate(`/atleta/quadra?evento=${match.id}`)}
@@ -386,7 +387,7 @@ export function MinhasAtividadesAtleta() {
                       <FiChevronRight className="w-3.5 h-3.5" />
                     </button>
                     <span
-                      className={`mt-2 inline-block px-2.5 py-1 rounded-full border text-[11px] font-semibold ${match.badgeColor}`}
+                      className={`sm:mt-2 inline-block px-2.5 py-1 rounded-full border text-[11px] font-semibold ${match.badgeColor}`}
                     >
                       {match.badge}
                     </span>
@@ -533,6 +534,8 @@ export function MinhasAtividadesAtleta() {
               ))}
             </div>
           </div>
+
+          <MinhasReservas />
 
         </div>
       </aside>
