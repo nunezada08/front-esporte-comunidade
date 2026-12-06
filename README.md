@@ -52,13 +52,14 @@ O login aceita **e-mail ou telefone** (com ou sem máscara).
 |---|---|---|
 | `/` | Público | Página inicial com vídeo de fundo (toca sozinho) e próximas partidas, sem login |
 | `/entrar` | Público | Login (e-mail ou telefone) e criação de conta (`/entrar?modo=criar`) |
-| `/atleta/atividades` | Atleta | Minhas atividades: partidas inscritas, fila de espera (com opção de sair), partidas concluídas e avaliação |
+| `/atleta/atividades` | Atleta | Minhas atividades: partidas inscritas, fila de espera (com opção de sair), partidas concluídas, avaliação e minhas reservas de quadra (com cancelamento) |
+| `/atleta/explorar` | Atleta | Explorar: partidas em cartões com busca e filtros (bairro, vagas, data e modalidade), inscrição, fila de espera e cancelamento |
 | `/atleta/quadra` | Atleta | Detalhe da partida: vagas, regras, mapa e participantes |
 | `/atleta/espacos` | Atleta | Espaços e quadras: busca e reserva de horários |
 | `/atleta/comunidades` | Atleta | Comunidade: partidas, organizadores bem avaliados e avaliações |
 | `/atleta/perfil` | Atleta | Perfil e foto |
 | `/organizador/esportes` | Organizador | Modalidades esportivas e cadastro de modalidades (criar, editar, excluir) |
-| `/organizador/eventos` | Organizador | Meus eventos: criar, editar, cancelar (avisa os inscritos) e excluir |
+| `/organizador/eventos` | Organizador | Meus eventos: criar, editar, cancelar (avisa os inscritos) e excluir; minhas reservas de quadra (com cancelamento) |
 | `/organizador/espacos` | Organizador | Espaços, quadras, reservas e cadastro de locais (criar, editar, excluir) |
 | `/organizador/participantes` | Organizador | Participantes, lista de espera e check-in |
 | `/organizador/perfil` | Organizador | Perfil e foto |
