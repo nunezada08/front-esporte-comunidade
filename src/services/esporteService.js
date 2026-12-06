@@ -13,7 +13,9 @@ export const cancelarReserva = (id) => request(`/reservas/${id}/cancelar`, { met
 
 export const minhasInscricoes = (filtros) => request(`/inscricoes/minhas${montarQuery({ limit: 100, ...filtros })}`);
 export const minhasFilas = () => request('/inscricoes/minhas/espera');
-export const inscrever = (eventoId) => request('/inscricoes', { method: 'POST', body: { eventoId } });
+// Evento lotado: a API responde 202 com a posição em data.posicao
+export const inscrever = (eventoId) => request('/inscricoes', { method: 'POST', body: { eventoId } })
+    .then((resposta) => ({ ...resposta, posicao: resposta?.data?.posicao }));
 export const cancelarInscricao = (id) => request(`/inscricoes/${id}/cancelar`, { method: 'PATCH' });
 
 export const inscritosDoEvento = (eventoId) => request(`/inscricoes/evento/${eventoId}?limit=100`);
