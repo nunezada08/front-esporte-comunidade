@@ -71,7 +71,6 @@ export default function FormPerfil() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-                {/* Cartão com foto e números */}
                 <section className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm text-center space-y-4">
                     <div className="flex justify-center">
                         <Avatar nome={usuario.nome} foto={usuario.fotoUrl} tamanho="w-24 h-24 text-3xl" />
@@ -98,7 +97,6 @@ export default function FormPerfil() {
                     ) : <Carregando texto="Carregando estatísticas..." />}
                 </section>
 
-                {/* Formulário de edição */}
                 <form onSubmit={salvar} className="lg:col-span-2 bg-white rounded-2xl border border-slate-100 p-6 shadow-sm space-y-5">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>

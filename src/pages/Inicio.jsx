@@ -68,7 +68,6 @@ export default function Inicio() {
 
     return (
         <div className="min-h-screen flex flex-col bg-[#F6F9F8] text-slate-800 font-sans">
-            {/* TOPO COM VÍDEO */}
             <section className="relative min-h-[100svh] flex flex-col text-white overflow-hidden">
                 <VideoFundo />
                 <div className="absolute inset-0 bg-gradient-to-r from-[#081A33]/90 via-[#081A33]/55 to-[#081A33]/10" />
@@ -132,7 +131,6 @@ export default function Inicio() {
                             )}
                         </div>
 
-                        {/* Placar com números reais do banco */}
                         <dl className="mt-10 inline-grid grid-cols-2 divide-x divide-white/15 rounded-2xl border border-white/15 bg-[#081A33]/50 backdrop-blur-md">
                             <div className="px-5 sm:px-7 py-4">
                                 <dt className="text-xs sm:text-sm text-white/65">Partidas hoje</dt>
@@ -147,7 +145,6 @@ export default function Inicio() {
                 </div>
             </section>
 
-            {/* PRÓXIMAS PARTIDAS */}
             <section id="partidas" className="max-w-6xl w-full mx-auto px-6 py-20">
                 <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
                     <div>
@@ -224,7 +221,6 @@ export default function Inicio() {
                 {erroMais && <div className="mt-4"><MensagemErro mensagem={erroMais} /></div>}
             </section>
 
-            {/* COMO FUNCIONA */}
             <section id="como-funciona" className="bg-white border-y border-slate-200/70">
                 <div className="max-w-6xl mx-auto px-6 py-20">
                     <h2 className="font-display text-4xl sm:text-5xl font-bold text-slate-900 leading-none">Como funciona</h2>
@@ -254,7 +250,6 @@ export default function Inicio() {
                 </div>
             </section>
 
-            {/* MODALIDADES (vindas do banco) */}
             {modalidades.length > 0 && (
                 <section id="modalidades" className="max-w-6xl w-full mx-auto px-6 py-20">
                     <h2 className="font-display text-4xl sm:text-5xl font-bold text-slate-900 leading-none">Modalidades</h2>
@@ -270,7 +265,6 @@ export default function Inicio() {
                 </section>
             )}
 
-            {/* CHAMADA FINAL */}
             <section className="bg-[#081A33] text-white">
                 <div className="max-w-6xl mx-auto px-6 py-16 flex flex-col md:flex-row md:items-center justify-between gap-8">
                     <h2 className="font-display text-4xl sm:text-5xl font-bold uppercase leading-[0.95] max-w-xl">Pronto para entrar em quadra?</h2>

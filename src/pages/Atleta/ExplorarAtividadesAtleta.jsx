@@ -88,7 +88,6 @@ function CartaoSkeleton() {
 }
 
 export default function ExplorarAtividadesAtleta() {
-    // Filtros
     const [busca, setBusca] = useState('');
     const [buscaAplicada, setBuscaAplicada] = useState('');
     const [bairro, setBairro] = useState('');
@@ -97,7 +96,6 @@ export default function ExplorarAtividadesAtleta() {
     const [categoriaId, setCategoriaId] = useState('');
     const [pagina, setPagina] = useState(1);
 
-    // Dados vindos do banco (API)
     const [resumo, setResumo] = useState(null);
     const [modalidades, setModalidades] = useState([]);
     const [bairros, setBairros] = useState([]);
@@ -224,7 +222,6 @@ export default function ExplorarAtividadesAtleta() {
     return (
         <>
             <div className="w-full max-w-6xl">
-                    {/* Título + números do dia (vindos do banco) */}
                     <div className="flex flex-wrap items-end justify-between gap-5">
                         <div className="min-w-0">
                             <span className="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-[11px] font-semibold">Agenda esportiva</span>
@@ -251,7 +248,6 @@ export default function ExplorarAtividadesAtleta() {
                         </dl>
                     </div>
 
-                    {/* Filtros */}
                     <section className="mt-6 rounded-2xl bg-white border border-slate-100 shadow-sm p-4 sm:p-5" aria-label="Filtros">
                         <div className="grid gap-3 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
                             <label className="relative">
@@ -313,7 +309,6 @@ export default function ExplorarAtividadesAtleta() {
                         </div>
                     </section>
 
-                    {/* Lista */}
                     <section className="mt-6" aria-label="Atividades">
                         {erro && <MensagemErro mensagem={erro} />}
 
