@@ -40,7 +40,6 @@
   color: var(--color-slate-200);
 }
 
-/* Fundo das páginas */
 .dark .bg-slate-50,
 .dark .bg-\[\#F6F9F8\],
 .dark .bg-\[\#f4f7fb\],
@@ -48,7 +47,6 @@
     background-color: var(--color-slate-950);
 }
 
-/* Cartões, menus e campos */
 .dark .bg-white,
 .dark .hover\:bg-white:hover {
     background-color: var(--color-slate-900);
@@ -115,7 +113,6 @@
     background-color: rgb(136 19 55 / 0.5);
 }
 
-/* Textos */
 .dark .text-slate-900,
 .dark .text-slate-800,
 .dark .hover\:text-slate-900:hover,
@@ -169,7 +166,6 @@
     color: var(--color-rose-300);
 }
 
-/* Bordas */
 .dark .border-slate-100,
 .dark .border-slate-200,
 .dark .border-slate-200\/70 {
@@ -195,7 +191,6 @@
     border-color: var(--color-amber-900);
 }
 
-/* Linhas divisórias de listas */
 .dark .divide-slate-100 > :not(:last-child),
 .dark .divide-slate-200 > :not(:last-child) {
     border-color: var(--color-slate-800);

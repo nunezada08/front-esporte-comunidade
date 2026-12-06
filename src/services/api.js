@@ -5,7 +5,6 @@ export function getToken() {
     return localStorage.getItem('token');
 }
 
-// Faz a requisição para a API e devolve o JSON da resposta
 export async function request(caminho, opcoes = {}) {
     const headers = { ...(opcoes.headers || {}) };
     let body = opcoes.body;

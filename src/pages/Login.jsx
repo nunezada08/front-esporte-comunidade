@@ -37,7 +37,6 @@ export default function Login() {
     const [carregando, setCarregando] = useState(false);
 
     // Quem já está logado vê um aviso com atalho para o painel ou para trocar de conta
-    // (antes a página mandava direto para o painel e parecia que o botão Entrar não funcionava)
     const [sessao, setSessao] = useState(() => (getToken() ? getUsuarioLogado() : null));
 
     function trocarDeConta() {
@@ -100,7 +99,6 @@ export default function Login() {
             </header>
 
             <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-6 pt-4 pb-24 grid lg:grid-cols-2 gap-10 items-center">
-                {/* Frase da esquerda (só em telas grandes) */}
                 <div className="hidden lg:block">
                     <p className="font-display font-extrabold uppercase leading-[0.9] tracking-tight text-7xl max-w-[10ch]">
                         {criando ? 'Seu time te espera' : 'De volta para a quadra'}
@@ -112,13 +110,11 @@ export default function Login() {
                     </p>
                 </div>
 
-                {/* CARD DE VIDRO */}
                 <div className="w-full max-w-md justify-self-center lg:justify-self-end rounded-3xl border border-white/15 bg-[#081A33]/60 backdrop-blur-xl p-6 sm:p-9 shadow-2xl shadow-black/30">
                     {sessao ? (
                         <JaConectado usuario={sessao} onTrocar={trocarDeConta} />
                     ) : (
                         <>
-                            {/* Entrar / Criar conta */}
                             <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-white/10 text-sm font-semibold">
                                 {[['entrar', 'Entrar'], ['criar', 'Criar conta']].map(([aba, texto]) => (
                                     <button
@@ -140,7 +136,6 @@ export default function Login() {
                             </p>
         
                             <form onSubmit={handleLogin} className="mt-6 space-y-4" noValidate={criando}>
-                                {/* Nome (só no cadastro) */}
                                 {criando && (
                                     <div>
                                         <label htmlFor="nome" className={classeRotulo}>Nome completo</label>
@@ -151,7 +146,6 @@ export default function Login() {
                                     </div>
                                 )}
         
-                                {/* E-mail (ou telefone, no login) */}
                                 <div>
                                     <label htmlFor="email" className={classeRotulo}>{criando ? 'E-mail' : 'E-mail ou telefone'}</label>
                                     <div className="relative flex items-center">
@@ -180,7 +174,6 @@ export default function Login() {
                                     </div>
                                 )}
         
-                                {/* Senha */}
                                 <div>
                                     <label htmlFor="senha" className={classeRotulo}>Senha</label>
                                     <div className="relative flex items-center">

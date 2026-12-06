@@ -5,7 +5,6 @@ import { getUsuarioLogado, rotaInicial, sair } from '../services/authService';
 import Notificacoes from './Notificacoes';
 import BotaoTema from './BotaoTema';
 
-// Links de navegação de cada tipo de usuário
 const LINKS = {
     PARTICIPANTE: [
         { para: '/atleta/atividades', texto: 'Minhas Atividades' },
@@ -39,7 +38,6 @@ export default function Header() {
             {/* Celular, tablet e notebook pequeno: logo + perfil na 1ª linha e o menu (rolando de lado) na 2ª.
                 Tela grande (a partir de 1280px): tudo numa linha. */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-20 py-3 flex flex-wrap xl:flex-nowrap items-center justify-between gap-x-4 gap-y-2">
-                {/* Esquerda: Logo e Título (leva para a tela inicial do usuário) */}
                 <Link to={usuario ? rotaInicial(usuario) : '/'} className="flex items-center gap-3 shrink-0 min-h-11">
                     <div className="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-900">
                         <FaTableTennisPaddleBall className="w-5 h-5" />
@@ -54,7 +52,6 @@ export default function Header() {
                     </div>
                 </Link>
 
-                {/* Meio: navegação entre as páginas */}
                 {usuario && (
                     <nav className="order-last xl:order-none w-full xl:w-auto -mx-1 px-1 overflow-x-auto [scrollbar-width:none]">
                         <div className="flex gap-1 text-sm whitespace-nowrap">
@@ -70,13 +67,11 @@ export default function Header() {
                     </nav>
                 )}
 
-                {/* Direita: Perfil do Usuário logado */}
                 {usuario && (
                     <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                         <BotaoTema className="text-slate-500 hover:bg-slate-100 hover:text-slate-900" />
                         <Notificacoes />
 
-                        {/* Avatar */}
                         {usuario.fotoUrl ? (
                             <img src={usuario.fotoUrl} alt={usuario.nome} className="w-10 h-10 rounded-full object-cover" />
                         ) : (
@@ -85,7 +80,6 @@ export default function Header() {
                             </div>
                         )}
 
-                        {/* Informações do Usuário (no celular fica só o avatar) */}
                         <div className="hidden sm:flex flex-col">
                             <span className="text-sm font-semibold text-slate-800 leading-tight">
                                 {usuario.nome}

@@ -258,7 +258,6 @@ export function MinhasAtividadesAtleta() {
               </div>
             </div>
 
-            {/* Bloco de data */}
             <div className="shrink-0 flex flex-col items-center rounded-xl bg-blue-600 text-white px-4 py-3">
               <span className="text-2xl font-bold leading-none">{upcomingMatch.day}</span>
               <span className="text-[10px] font-semibold tracking-wider mt-0.5">

@@ -55,11 +55,9 @@ function App() {
         <BrowserRouter>
             <Suspense fallback={<Carregando texto="Carregando página..." />}>
                 <Routes>
-                    {/* Página inicial pública e Login / Criar conta */}
                     <Route path="/" element={<Inicio />} />
                     <Route path="/entrar" element={<Login />} />
 
-                    {/* Rotas do Atleta (só entra quem fez login como atleta) */}
                     <Route path="/atleta/comunidades" element={<RotaProtegida papel="PARTICIPANTE"><ComunidadesAmigosAtleta /></RotaProtegida>} />
                     <Route path="/atleta/espacos" element={<RotaProtegida papel="PARTICIPANTE"><Layout><EspacosQuadrasAtleta /></Layout></RotaProtegida>} />
                     <Route path="/atleta/explorar" element={<RotaProtegida papel="PARTICIPANTE"><Layout><ExplorarAtividadesAtleta /></Layout></RotaProtegida>} />
@@ -67,14 +65,12 @@ function App() {
                     <Route path="/atleta/atividades" element={<RotaProtegida papel="PARTICIPANTE"><Layout><MinhasAtividadesAtleta /></Layout></RotaProtegida>} />
                     <Route path="/atleta/perfil" element={<RotaProtegida papel="PARTICIPANTE"><Layout><PerfilAtleta /></Layout></RotaProtegida>} />
 
-                    {/* Rotas do Organizador (só entra quem fez login como organizador) */}
                     <Route path="/organizador/espacos" element={<RotaProtegida papel="ORGANIZADOR"><Layout><EspacosOrganizador /></Layout></RotaProtegida>} />
                     <Route path="/organizador/esportes" element={<RotaProtegida papel="ORGANIZADOR"><Layout><EsportesOrganizador /></Layout></RotaProtegida>} />
                     <Route path="/organizador/eventos" element={<RotaProtegida papel="ORGANIZADOR"><Layout><EventosOrganizador /></Layout></RotaProtegida>} />
                     <Route path="/organizador/participantes" element={<RotaProtegida papel="ORGANIZADOR"><ParticipantesOrganizador /></RotaProtegida>} />
                     <Route path="/organizador/perfil" element={<RotaProtegida papel="ORGANIZADOR"><Layout><PerfilOrganizador /></Layout></RotaProtegida>} />
 
-                    {/* Página não encontrada (404) */}
                     <Route path="*" element={<NaoEncontrada />} />
                 </Routes>
             </Suspense>
