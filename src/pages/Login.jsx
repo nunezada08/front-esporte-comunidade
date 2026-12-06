@@ -84,7 +84,7 @@ export default function Login() {
             <div className="absolute inset-0 bg-gradient-to-r from-[#081A33]/85 via-[#081A33]/40 to-transparent" />
 
             <header className="relative z-10 max-w-6xl w-full mx-auto px-6 py-5 flex items-center justify-between gap-4">
-                <Link to="/" className="flex items-center gap-2.5">
+                <Link to="/" className="flex items-center gap-2.5 min-h-11">
                     <span className="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-900">
                         <FaTableTennisPaddleBall className="w-5 h-5" />
                     </span>
@@ -92,7 +92,7 @@ export default function Login() {
                 </Link>
                 <div className="flex items-center gap-2">
                     <BotaoTema className="text-white hover:bg-white/10" />
-                    <Link to="/" className="flex items-center gap-1.5 text-sm font-medium text-white/75 hover:text-white">
+                    <Link to="/" className="flex items-center gap-1.5 min-h-11 text-sm font-medium text-white/75 hover:text-white">
                         <ArrowLeft size={16} />
                         Página inicial
                     </Link>
@@ -200,7 +200,7 @@ export default function Login() {
                                             type="button"
                                             onClick={() => setMostrarSenha(!mostrarSenha)}
                                             aria-label={mostrarSenha ? 'Esconder senha' : 'Mostrar senha'}
-                                            className="absolute right-3 p-0.5 text-slate-500 hover:text-slate-800 cursor-pointer">
+                                            className="absolute right-0 w-11 h-11 flex items-center justify-center text-slate-500 hover:text-slate-800 cursor-pointer">
                                             {mostrarSenha ? <EyeOff size={17} /> : <Eye size={17} />}
                                         </button>
                                     </div>

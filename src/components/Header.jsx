@@ -40,7 +40,7 @@ export default function Header() {
                 Tela grande (a partir de 1280px): tudo numa linha. */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-20 py-3 flex flex-wrap xl:flex-nowrap items-center justify-between gap-x-4 gap-y-2">
                 {/* Esquerda: Logo e Título (leva para a tela inicial do usuário) */}
-                <Link to={usuario ? rotaInicial(usuario) : '/'} className="flex items-center gap-3 shrink-0">
+                <Link to={usuario ? rotaInicial(usuario) : '/'} className="flex items-center gap-3 shrink-0 min-h-11">
                     <div className="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-900">
                         <FaTableTennisPaddleBall className="w-5 h-5" />
                     </div>
@@ -62,7 +62,7 @@ export default function Header() {
                                 <NavLink
                                     key={link.para}
                                     to={link.para}
-                                    className={({ isActive }) => `px-3 py-1.5 rounded-lg font-medium transition-colors ${isActive ? 'bg-emerald-50 text-emerald-700' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'}`}>
+                                    className={({ isActive }) => `inline-flex items-center min-h-11 px-3 rounded-lg font-medium transition-colors ${isActive ? 'bg-emerald-50 text-emerald-700' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'}`}>
                                     {link.texto}
                                 </NavLink>
                             ))}
